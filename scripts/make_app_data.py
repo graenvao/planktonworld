@@ -18,11 +18,17 @@ def main() -> None:
     out = os.path.join(ROOT, "data", "app")
     os.makedirs(out, exist_ok=True)
     occ = pd.read_csv(os.path.join(ROOT, "data", "occurrences.csv"),
-                      usecols=["taxon", "lat", "lon", "month", "sst", "chl"])
-    occ["lat"] = occ["lat"].round(4)
-    occ["lon"] = occ["lon"].round(4)
-    occ["sst"] = occ["sst"].round(3)
-    occ["chl"] = occ["chl"].round(4)
+                      usecols=["taxon", "lat", "lon", "month", "date",
+                               "sst", "chl"])
+    # Normalise month from date (blank month + explicit date must not be
+    # silently dropped from the deployment fit), and keep full coordinate
+    # precision so the slim fit retains exactly the same records.
+    import sys
+    sys.path.insert(0, os.path.join(ROOT, "model"))
+    from niche import parse_month_from_date
+    occ["month"] = occ["month"].fillna(
+        occ["date"].map(parse_month_from_date).astype(float))
+    occ = occ.drop(columns=["date"])
     occ.to_csv(os.path.join(out, "occurrences_slim.csv"), index=False)
 
     grid = pd.read_csv(os.path.join(ROOT, "data", "ocean_grid.csv"),
@@ -30,8 +36,7 @@ def main() -> None:
                                 "chl_median_mg_m3"])
     grid = grid.rename(columns={"sst_mean_c": "sst",
                                 "chl_median_mg_m3": "chl"})
-    grid["sst"] = grid["sst"].round(3)
-    grid["chl"] = grid["chl"].round(4)
+    # No rounding: app lookup must return identical values to training.
     grid.to_csv(os.path.join(out, "ocean_grid_slim.csv"), index=False)
     for f in ("occurrences_slim.csv", "ocean_grid_slim.csv"):
         p = os.path.join(out, f)

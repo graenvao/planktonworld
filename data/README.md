@@ -36,6 +36,11 @@ record means nobody recorded it there, not that it is absent.
   yearly monthly values that went into each cell.
 - `fetch_summary.json` — counts, coverage, licenses, parameters of the run.
 
+Per-dataset attribution (433 datasets: title, publisher, citation,
+dataset-level license): [`ATTRIBUTION.md`](ATTRIBUTION.md) /
+[`ATTRIBUTION.csv`](ATTRIBUTION.csv), built by
+`scripts/build_attribution.py` from the OBIS dataset API.
+
 ## Sources, endpoints, licenses
 
 ### Occurrences: OBIS

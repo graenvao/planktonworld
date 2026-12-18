@@ -1,33 +1,54 @@
 """PlanktonWorld occurrence niche model (presence-only, honest by design).
 
 Input: lat, lon, month (+ optional SST degC, chlorophyll mg/m3).
-Output: ranked taxa with a relative score, uncertainty, nearest-occurrence
+Output: ranked taxa with a relative score, data support, nearest-occurrence
 distance and seasonal signal.
 
-Method (per taxon, all ratios are vs. the pooled all-taxa background, which
-acts as a sampling-effort proxy -- the standard presence-only correction):
-  1. Spatial: Gaussian KDE on the sphere (haversine), per-taxon bandwidth
-     from median nearest-neighbour distance (clipped 75-750 km).
-     log(kde_taxon / kde_pooled), shrunk toward 0 where pooled local
-     density is low (far from any sampling, the ratio is noise).
+Method (per taxon, ratios are vs. the pooled all-taxa observation density.
+Note: at a fixed query point the pooled denominator is shared by all taxa,
+so it does NOT correct the relative ranking for sampling effort the way a
+presence-background model would; it moderates spatial scores (via clipping
+and shrinkage) in sparsely sampled locations):
+  1. Spatial: Gaussian KDE on the sphere (haversine) with ONE shared
+     bandwidth (default 350 km) for every taxon KDE and the pooled
+     background KDE. log(kde_taxon / kde_pooled), shrunk toward 0 where
+     pooled local density is low (far from any sampling, ratio is noise).
+     A shared bandwidth is essential: with different bandwidths the
+     density normalisation alone adds a constant log((h_pool/h_taxon)^2)
+     offset to every taxon (the old per-taxon 75 km floor vs 400 km pooled
+     added +3.35, saturating the +/-3 clip and making the spatial
+     component identical for all genera at many presets). 350 km
+     (~3 degrees) is broader than the 2-degree env grid and 0.5-degree
+     thinning cell, narrower than the 10-degree CV blocks, and matches
+     the broad ranges of these genera.
   2. Seasonal: smoothed month distribution; log(p_month / (1/12)),
      shrunk by sample size.
   3. Environment (only if SST/chl present in training AND query):
      diagonal Gaussian niche on (SST, log10 chl); log-likelihood ratio
      vs. pooled env distribution, shrunk by n_env.
-  4. Weak prevalence prior: 0.5 * log(smoothed share of records).
+  4. Weak retained-record-frequency prior: 0.5 * log(smoothed share of
+     retained records). NOT ecological prevalence (counts are capped/thinned).
 Combined log-score -> sigmoid `score` and softmax `relative_share`
 (temperature-scalable; see evaluate.calibrate_temperature).
 
 IMPORTANT: scores are RELATIVE suitability / ranking shares, not
 probabilities of presence. Presence-only data (e.g. OBIS/GBIF) has no
 true absences and strong sampling bias, so an absolute probability
-would be fabricated. Uncertainty is reported separately and explicitly.
+would be fabricated. Data support (nearest record, selected-month records
+within 500 km, pooled records within 500 km) is reported separately; it is
+a display heuristic, not calibrated uncertainty.
+
+Environmental matching: ONE shared rule (lookup_environment / OceanGrid)
+is used for training-data preparation, evaluation and the app: the nearest
+monthly 2-degree grid cell WITH an SST value, within 500 km; chlorophyll
+comes from that same cell if present, else missing. No neighbour-ring or
+chlorophyll-preferring search anywhere.
 """
 from __future__ import annotations
 
 import csv
 import math
+import re
 import os
 from dataclasses import dataclass, field
 from datetime import date
@@ -58,11 +79,94 @@ def haversine_km(lat1, lon1, lat2, lon2):
     return 2 * EARTH_R_KM * np.arcsin(np.sqrt(np.clip(a, 0, 1)))
 
 
+MAX_ENV_CELL_KM = 500.0
+
+
+class OceanGrid:
+    """Monthly ocean climatology grid + THE shared environmental lookup.
+
+    Rule (training prep, evaluation and app all use exactly this): nearest
+    cell for the month that has an SST value, within MAX_ENV_CELL_KM;
+    chlorophyll from that same cell if present else None. Deterministic
+    tie-break: distance, then cell lat, then cell lon.
+    Rows are dicts with month/lat/lon and sst|sst_mean_c, chl|chl_median_mg_m3.
+    """
+
+    def __init__(self, rows):
+        self._by_month = {}
+        for r in rows:
+            m = int(float(r["month"]))
+            sst = _f(r.get("sst", r.get("sst_mean_c")))
+            chl = _f(r.get("chl", r.get("chl_median_mg_m3")))
+            self._by_month.setdefault(m, []).append(
+                (float(r["lat"]), float(r["lon"]), sst, chl))
+        for m, cells in self._by_month.items():
+            cells.sort()  # deterministic tie-break base order
+            arr = np.array([[c[0], c[1]] for c in cells], float)
+            self._by_month[m] = {
+                "lat": arr[:, 0], "lon": arr[:, 1],
+                "sst": np.array([c[2] if c[2] is not None else np.nan
+                                 for c in cells], float),
+                "chl": np.array([c[3] if c[3] is not None else np.nan
+                                 for c in cells], float),
+            }
+
+    @classmethod
+    def from_csv(cls, path):
+        with open(path, newline="", encoding="utf-8-sig") as fh:
+            return cls(list(csv.DictReader(fh)))
+
+    def lookup(self, lat, lon, month):
+        month = int(month)
+        g = self._by_month.get(month)
+        if g is None:
+            return {"sst": None, "chl": None, "cell_lat": None,
+                    "cell_lon": None, "cell_dist_km": None, "usable": False}
+        d = haversine_km(lat, lon, g["lat"], g["lon"])
+        d = np.where(np.isfinite(g["sst"]), d, np.inf)  # SST required
+        i = int(np.argmin(d))
+        dist = float(d[i])
+        usable = dist <= MAX_ENV_CELL_KM
+        return {
+            "sst": float(g["sst"][i]) if usable else None,
+            "chl": (float(g["chl"][i])
+                    if usable and np.isfinite(g["chl"][i]) else None),
+            "cell_lat": float(g["lat"][i]), "cell_lon": float(g["lon"][i]),
+            "cell_dist_km": round(dist, 1), "usable": usable,
+        }
+
+
+def lookup_environment(lat, lon, month, grid):
+    """Shared env lookup; grid is an OceanGrid or an iterable of row dicts."""
+    if not isinstance(grid, OceanGrid):
+        grid = OceanGrid(grid)
+    return grid.lookup(lat, lon, month)
+
+
 def _f(v):
     try:
         x = float(v)
         return x if math.isfinite(x) else None
     except (TypeError, ValueError):
+        return None
+
+
+def parse_month_from_date(s):
+    """Month from varied date strings: ISO (2024-04-15, 1997-4-15,
+    1989-3-15 0:00:00), US M/D/Y (5/16/2016). Year-only or ambiguous
+    ranges (2013, 2001/2002) return None -- never guess."""
+    if not s:
+        return None
+    s = str(s).strip()
+    m = re.match(r"^(\d{4})[-/](\d{1,2})(?:[-/ ]|$)", s)
+    if m and 1 <= int(m.group(2)) <= 12:
+        return int(m.group(2))
+    m = re.match(r"^(\d{1,2})/(\d{1,2})/(\d{4})$", s)
+    if m and 1 <= int(m.group(1)) <= 12:
+        return int(m.group(1))
+    try:
+        return date.fromisoformat(s[:10]).month
+    except ValueError:
         return None
 
 
@@ -96,14 +200,7 @@ def load_occurrences(path):
                 m = _f(raw.get(col["month"]))
                 month = int(m) if m and 1 <= m <= 12 else None
             if month is None and col["date"] and raw.get(col["date"]):
-                s = str(raw[col["date"]]).strip()[:10]
-                try:
-                    month = date.fromisoformat(s).month
-                except ValueError:
-                    parts = s.replace("/", "-").split("-")
-                    if len(parts) >= 2:
-                        m = _f(parts[1])
-                        month = int(m) if m and 1 <= m <= 12 else None
+                month = parse_month_from_date(raw[col["date"]])
             presence = 1
             if col["presence"] and str(raw.get(col["presence"], "")).strip() in ("0", "0.0", "absent", "False"):
                 presence = 0
@@ -130,16 +227,22 @@ class TaxonProfile:
     env_mean: np.ndarray = field(default=None)
     env_sd: np.ndarray = field(default=None)
     n_env: int = 0
+    n_env_by_var: tuple = (0, 0)  # (n_sst, n_chl) for per-variable shrinkage
 
 
 class NicheModel:
     def __init__(self, thin_cell_deg=0.5, max_per_taxon=5000,
-                 pooled_bandwidth_km=400.0, temperature=1.0,
+                 bandwidth_km=350.0, pooled_bandwidth_km=None, temperature=1.0,
                  w_spatial=1.0, w_season=0.7, w_env=0.8, w_prior=0.5,
                  min_records=5, seed=0):
         self.thin_cell_deg = thin_cell_deg
         self.max_per_taxon = max_per_taxon
-        self.pooled_bandwidth_km = pooled_bandwidth_km
+        # One shared bandwidth for taxon + pooled KDEs (see module docstring).
+        # pooled_bandwidth_km is a deprecated alias: if given, it sets the
+        # shared bandwidth for both, never a different pooled-only value.
+        self.bandwidth_km = float(pooled_bandwidth_km if pooled_bandwidth_km is not None
+                                  else bandwidth_km)
+        self.pooled_bandwidth_km = self.bandwidth_km
         self.temperature = temperature
         self.w = (w_spatial, w_season, w_env, w_prior)
         self.min_records = min_records
@@ -150,6 +253,10 @@ class NicheModel:
 
     # ---------- fitting ----------
     def fit(self, rows):
+        # Reset ALL fitted state: refitting must equal a fresh fit.
+        self.profiles = {}
+        self.excluded_taxa = {}
+        self.n_records = 0
         pres = [r for r in rows if r.get("presence", 1) == 1]
         if not pres:
             raise ValueError("no presence records to fit")
@@ -162,6 +269,12 @@ class NicheModel:
             if len(recs) < self.min_records:
                 self.excluded_taxa[taxon] = len(recs)
                 continue
+            # Deterministic representative selection: sort first so thinning
+            # (first-per-cell wins) is invariant to input row order.
+            recs = sorted(recs, key=lambda r: (r["lat"], r["lon"],
+                                               r["month"] or 0,
+                                               r["sst"] if r["sst"] is not None else 1e9,
+                                               r["chl"] if r["chl"] is not None else 1e9))
             recs = self._thin(recs)
             if len(recs) > self.max_per_taxon:  # deterministic cap, keeps KDE O(n) sane
                 idx = rng.choice(len(recs), self.max_per_taxon, replace=False)
@@ -170,9 +283,10 @@ class NicheModel:
             months = np.array([r["month"] or 0 for r in recs], dtype=int)
             env = np.array([[r["sst"] if r["sst"] is not None else np.nan,
                              math.log10(r["chl"]) if r["chl"] else np.nan] for r in recs], float)
-            prof = TaxonProfile(taxon, lat, lon, months, env, self._bandwidth(lat, lon, rng))
+            prof = TaxonProfile(taxon, lat, lon, months, env, self.bandwidth_km)
             prof.month_counts = np.bincount(months[months > 0], minlength=13)[1:13].astype(float)
-            prof.env_mean, prof.env_sd, prof.n_env = self._env_stats(env)
+            prof.env_mean, prof.env_sd, prof.n_env, prof.n_env_by_var = \
+                self._env_stats(env)
             self.profiles[taxon] = prof
             pooled_lat.append(lat); pooled_lon.append(lon); pooled_env.append(env)
             self.n_records += len(recs)
@@ -183,7 +297,7 @@ class NicheModel:
             idx = rng.choice(len(self._pool_lat), 30000, replace=False)
             self._pool_lat, self._pool_lon = self._pool_lat[idx], self._pool_lon[idx]
         pool_env = np.vstack(pooled_env)
-        self._pool_env_mean, self._pool_env_sd, _ = self._env_stats(pool_env)
+        self._pool_env_mean, self._pool_env_sd, _, _ = self._env_stats(pool_env)
         return self
 
     @classmethod
@@ -206,30 +320,22 @@ class NicheModel:
         return out
 
     @staticmethod
-    def _bandwidth(lat, lon, rng):
-        n = len(lat)
-        if n < 3:
-            return 500.0
-        idx = rng.choice(n, min(n, 300), replace=False)
-        d = haversine_km(lat[idx][:, None], lon[idx][:, None], lat[None, :], lon[None, :])
-        np.fill_diagonal(d, np.inf) if d.shape[0] == d.shape[1] else None
-        nn = np.min(np.where(d > 0, d, np.inf), axis=1)
-        med = float(np.median(nn[np.isfinite(nn)])) if np.any(np.isfinite(nn)) else 300.0
-        return float(np.clip(2.0 * med, 75.0, 750.0))
-
-    @staticmethod
     def _env_stats(env):
-        mean = np.full(2, np.nan); sd = np.full(2, np.nan); n = 0
+        """Per-variable stats: n_sst and n_chl tracked separately so sparse
+        chlorophyll is not propped up by abundant SST (shrinkage is
+        per-variable in predict)."""
+        mean = np.full(2, np.nan); sd = np.full(2, np.nan); ns = [0, 0]
         for j in range(2):
             v = env[:, j][np.isfinite(env[:, j])]
+            ns[j] = len(v)
             if len(v) >= 5:
                 mean[j] = v.mean()
                 sd[j] = max(v.std(), 1.5 if j == 0 else 0.35)  # variance floors (SST C / log10 chl)
-                n = max(n, len(v))
-        return mean, sd, n
+        return mean, sd, min(ns), tuple(ns)
 
     # ---------- prediction ----------
-    def predict(self, lat, lon, month, sst=None, chl=None, top_k=10):
+    def predict(self, lat, lon, month, sst=None, chl=None, top_k=10,
+                env_cell_dist_km=None):
         if not (-90 <= lat <= 90 and -180 <= lon <= 180):
             raise ValueError("lat/lon out of range")
         if not (1 <= int(month) <= 12):
@@ -240,8 +346,9 @@ class NicheModel:
         # pooled background density at query
         d_pool = haversine_km(lat, lon, self._pool_lat, self._pool_lon)
         k_pool = np.exp(-0.5 * (d_pool / self.pooled_bandwidth_km) ** 2)
-        # density (per km^2, up to a constant): mean kernel / bandwidth^2,
-        # so KDEs with different bandwidths are comparable
+        # density (per km^2, up to a constant): mean kernel / bandwidth^2.
+        # Taxon and pooled KDEs share the bandwidth, so the normalisation
+        # cancels in the ratio and adds no constant offset.
         kde_pool = float(k_pool.mean()) / self.pooled_bandwidth_km**2 + 1e-18
         local_ess = float(k_pool.sum())          # effective local sampling effort
         shrink_spatial = local_ess / (local_ess + 5.0)
@@ -259,47 +366,51 @@ class NicheModel:
             shrink_season = n_m / (n_m + 24.0) if n_m else 0.0
             log_season = shrink_season * float(np.clip(math.log(p_month * 12), -2, 2))
             peak_month = int(np.argmax(mc) + 1) if n_m else None
-            # environment
-            log_env, env_used, env_z = 0.0, [], None
-            ll_taxon = ll_pool = 0.0
+            # environment: per-variable shrinkage (sparse chl stays weak
+            # even when SST is abundant; missing var contributes exactly 0)
+            log_env, env_used = 0.0, []
             for j, name in enumerate(("sst", "chl")):
                 if np.isfinite(q_env[j]) and np.isfinite(prof.env_mean[j]) and np.isfinite(self._pool_env_mean[j]):
-                    ll_taxon += -0.5 * ((q_env[j] - prof.env_mean[j]) / prof.env_sd[j]) ** 2 - math.log(prof.env_sd[j])
-                    ll_pool += -0.5 * ((q_env[j] - self._pool_env_mean[j]) / self._pool_env_sd[j]) ** 2 - math.log(self._pool_env_sd[j])
+                    ll_t = -0.5 * ((q_env[j] - prof.env_mean[j]) / prof.env_sd[j]) ** 2 - math.log(prof.env_sd[j])
+                    ll_p = -0.5 * ((q_env[j] - self._pool_env_mean[j]) / self._pool_env_sd[j]) ** 2 - math.log(self._pool_env_sd[j])
+                    n_j = prof.n_env_by_var[j]
+                    shrink_j = n_j / (n_j + 20.0)
+                    log_env += shrink_j * float(np.clip(ll_t - ll_p, -3, 3))
                     env_used.append(name)
-                    z = abs(q_env[j] - prof.env_mean[j]) / prof.env_sd[j]
-                    env_z = z if env_z is None else max(env_z, z)
-            if env_used:
-                shrink_env = prof.n_env / (prof.n_env + 20.0)
-                log_env = shrink_env * float(np.clip(ll_taxon - ll_pool, -3, 3))
+            log_env = float(np.clip(log_env, -3, 3))
             prior = math.log((len(prof.lat) + 10.0) / (total + 10.0 * len(self.profiles)))
             log_score = w_sp * log_spatial + w_se * log_season + w_env * log_env + w_pr * prior
             nearest = float(d.min())
-            uncertainty = self._uncertainty(len(prof.lat), nearest, n_within_500,
-                                            bool(env_used), env_z, shrink_spatial)
+            n_month_500 = int(((d <= 500) & (prof.months == month)).sum())
+            data_support = self._data_support(
+                nearest, n_month_500, n_within_500, env_cell_dist_km)
             out.append({
                 "taxon": prof.taxon,
-                "log_score": round(log_score, 4),
+                "log_score": log_score,  # full precision; round only for display
                 "score": round(1.0 / (1.0 + math.exp(-log_score)), 4),  # relative, NOT P(presence)
                 "nearest_occurrence_km": round(nearest, 1),
                 "n_records": int(len(prof.lat)),
                 "n_within_500km": int((d <= 500).sum()),
+                "n_within_500km_selected_month": n_month_500,
                 "seasonal": {"peak_month": peak_month,
                              "query_month_share": round(float(p_month), 4),
                              "seasonal_ratio_vs_uniform": round(float(p_month * 12), 3)},
-                "components": {"spatial_log_ratio": round(log_spatial, 3),
-                               "season_log_ratio": round(log_season, 3),
-                               "env_log_ratio": round(log_env, 3),
+                "components": {"spatial_log_ratio": log_spatial,
+                               "season_log_ratio": log_season,
+                               "env_log_ratio": log_env,
                                "env_used": env_used,
-                               "bandwidth_km": round(prof.bandwidth_km, 1)},
-                "uncertainty": uncertainty,
+                               "prior_log_ratio": prior,
+                               "bandwidth_km": prof.bandwidth_km},
+                "data_support": data_support,
             })
         # softmax relative share (ranking share; temperature-calibratable)
         ls = np.array([o["log_score"] for o in out]) / max(self.temperature, 1e-6)
         share = np.exp(ls - ls.max()); share /= share.sum()
         for o, s in zip(out, share):
-            o["relative_share"] = round(float(s), 6)
-        out.sort(key=lambda o: -o["log_score"])
+            o["relative_share"] = float(s)
+        # Sort on full-precision scores; taxon name breaks exact ties
+        # deterministically (never profile insertion order).
+        out.sort(key=lambda o: (-o["log_score"], o["taxon"]))
         return {
             "query": {"lat": lat, "lon": lon, "month": month, "sst": sst, "chl": chl},
             "local_sampling": {"records_within_500km_all_taxa": n_within_500,
@@ -311,17 +422,31 @@ class NicheModel:
         }
 
     @staticmethod
-    def _uncertainty(n, nearest_km, n_within_500, env_used, env_z, shrink_spatial):
-        """0 (well-supported) .. 1 (guesswork), from data support only."""
-        u = 0.0
-        u += 0.25 * (1.0 - min(n, 200) / 200.0)                    # few records
-        u += 0.35 * min(nearest_km, 2000.0) / 2000.0               # far from any record
-        u += 0.20 * (1.0 - min(n_within_500, 100) / 100.0)         # unsampled area
-        u += 0.10 * (1.0 - shrink_spatial)
-        if not env_used:
-            u += 0.05
-        elif env_z is not None and env_z > 2:                      # env extrapolation
-            u += 0.05 * min((env_z - 2) / 2, 1.0)
-        u = float(np.clip(u, 0, 1))
-        return {"value": round(u, 3),
-                "level": "low" if u < 0.33 else "medium" if u < 0.66 else "high"}
+    def _data_support(nearest_km, n_genus_month_500, n_pooled_500,
+                      env_cell_dist_km=None):
+        """Data support display heuristic -- NOT calibrated uncertainty.
+
+        Levels: unsupported (no pooled records within 500 km: ranking is
+        seasonal/prior/env extrapolation), sparse (no records of this genus
+        within 500 km in the selected month, or nearest record >1000 km),
+        strong (nearest <=250 km, >=5 selected-month records within 500 km,
+        >=20 pooled), else moderate.
+        """
+        if n_pooled_500 == 0:
+            level = "unsupported"
+        elif n_genus_month_500 == 0 or nearest_km > 1000:
+            level = "sparse"
+        elif nearest_km <= 250 and n_genus_month_500 >= 5 and n_pooled_500 >= 20:
+            level = "strong"
+        else:
+            level = "moderate"
+        return {
+            "level": level,
+            "nearest_record_km": round(float(nearest_km), 1),
+            "genus_records_within_500km_selected_month": int(n_genus_month_500),
+            "pooled_records_within_500km": int(n_pooled_500),
+            "env_grid_cell_distance_km": (round(float(env_cell_dist_km), 1)
+                                          if env_cell_dist_km is not None
+                                          else None),
+            "note": "display heuristic, not calibrated uncertainty",
+        }

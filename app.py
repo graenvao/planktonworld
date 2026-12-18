@@ -1,8 +1,8 @@
 """PlanktonWorld — honest genus-level niche explorer.
 
 Click anywhere on the ocean, pick a month, and see which of 12 plankton
-genera have historically been recorded near there, in that month, under
-similar climatology SST / chlorophyll. Presence-only OBIS data: scores are
+genera best match this location, month and environmental climatology in
+the historical dataset. Presence-only OBIS data: scores are
 relative suitability vs. the sampled background, never a probability of
 presence, never real-time identification.
 
@@ -22,7 +22,7 @@ import streamlit as st
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ROOT, "model"))
-from niche import NicheModel, haversine_km  # noqa: E402
+from niche import NicheModel, OceanGrid, haversine_km  # noqa: E402
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December"]
@@ -89,20 +89,17 @@ def load_model():
     return NicheModel(temperature=temperature).fit(rows)
 
 
+@st.cache_resource(show_spinner=False)
+def load_env_grid() -> OceanGrid:
+    _, grid = load_data()
+    return OceanGrid(grid.to_dict("records"))
+
+
 def lookup_env(grid: pd.DataFrame, lat: float, lon: float, month: int) -> dict:
-    """Nearest 2° ocean-grid cell for this month (2013–2022 climatology)."""
-    cells = grid[grid["month"] == month]
-    d = haversine_km(lat, lon, cells["lat"].to_numpy(), cells["lon"].to_numpy())
-    i = int(np.argmin(d))
-    cell = cells.iloc[i]
-    dist = float(d[i])
-    usable = dist <= MAX_ENV_CELL_KM
-    return {
-        "sst": float(cell["sst"]) if usable and pd.notna(cell["sst"]) else None,
-        "chl": float(cell["chl"]) if usable and pd.notna(cell["chl"]) else None,
-        "cell_lat": float(cell["lat"]), "cell_lon": float(cell["lon"]),
-        "cell_dist_km": round(dist, 1), "usable": usable,
-    }
+    """THE shared env rule (model.niche.OceanGrid.lookup): nearest monthly
+    cell WITH SST within 500 km, chlorophyll from that same cell. Identical
+    to training-data preparation and evaluation -- no train/serve skew."""
+    return load_env_grid().lookup(lat, lon, month)
 
 
 # ------------------------------------------------------------------ UI ----
@@ -149,7 +146,7 @@ def ranked_html(results: list[dict]) -> str:
     for i, r in enumerate(results, 1):
         width = 100.0 * r["relative_share"] / top_share
         opacity = 1.0 if i == 1 else max(0.35, 1.0 - 0.07 * i)
-        unc = r["uncertainty"]
+        ds = r["data_support"]
         rows.append(f"""
         <div class="pw-row">
           <div class="pw-rank">{i:02d}</div>
@@ -157,10 +154,10 @@ def ranked_html(results: list[dict]) -> str:
             <span class="pw-genus"><i>{r['taxon']}</i></span>
             <span class="pw-group">{GENUS_GROUP.get(r['taxon'], '')}</span>
             <div class="pw-bar"><div style="width:{width:.1f}%;opacity:{opacity:.2f}"></div></div>
-            <div class="pw-meta">nearest record {r['nearest_occurrence_km']:,.0f} km ·
-              {r['n_within_500km']} of its records within 500 km ·
-              peak month {MONTHS[r['seasonal']['peak_month'] - 1] if r['seasonal']['peak_month'] else '—'} ·
-              uncertainty {unc['level']} ({unc['value']:.2f})</div>
+            <div class="pw-meta">data support <b>{ds['level']}</b> ·
+              nearest record {r['nearest_occurrence_km']:,.0f} km ·
+              {r['n_within_500km_selected_month']} records within 500 km in selected month ·
+              peak month {MONTHS[r['seasonal']['peak_month'] - 1] if r['seasonal']['peak_month'] else '—'}</div>
           </div>
           <div class="pw-share">{r['relative_share'] * 100:.1f}%<br>
             <span class="pw-meta">ranking share</span></div>
@@ -279,9 +276,9 @@ def main():
     st.markdown('<h1 class="pw-title">PLANKTON<b>WORLD</b></h1>',
                 unsafe_allow_html=True)
     st.markdown(
-        '<p class="pw-sub">Which plankton genera have historically been '
-        'recorded near a point in the ocean, in this month, under conditions '
-        'like these? 28,914 OBIS occurrence records · 12 genera · '
+        '<p class="pw-sub">Which of 12 plankton genera best match this '
+        'location, month and environmental climatology in our historical '
+        'dataset? 28,914 OBIS occurrence records · 12 genera · '
         '2013–2022 SST &amp; chlorophyll climatology.</p>',
         unsafe_allow_html=True)
     st.markdown(
@@ -291,7 +288,8 @@ def main():
         'not a bloom forecast, and the percentages are <b>ranking shares, '
         'not probabilities of presence</b>. Absence of records usually means '
         'nobody sampled there — OBIS is heavily biased toward coasts and '
-        'monitoring stations. Uncertainty is shown for every genus.</div>',
+        'monitoring stations. Data support is shown for every genus — a '
+        'display heuristic, not calibrated uncertainty.</div>',
         unsafe_allow_html=True)
 
     def apply_preset():
@@ -319,7 +317,8 @@ def main():
     month = int(st.session_state["month"])
 
     env = lookup_env(grid, lat, lon, month)
-    pred = model.predict(lat, lon, month, env["sst"], env["chl"], top_k=0)
+    pred = model.predict(lat, lon, month, env["sst"], env["chl"], top_k=0,
+                         env_cell_dist_km=env["cell_dist_km"])
     results = pred["results"]
     top = results[0]
 
@@ -355,9 +354,10 @@ def main():
                                      month),
                         use_container_width=True,
                         config={"displayModeBar": False})
-        st.caption("Share of each genus's dated records by month "
-                   "(smoothed). Dotted line = selected month. Sampling "
-                   "effort is seasonal too — treat peaks as hints.")
+        st.caption("Global monthly distribution of sampled records "
+                   "(smoothed share of each genus's dated records; not "
+                   "local, hemisphere-mixed). Dotted line = selected month. "
+                   "Sampling effort is seasonal too — treat peaks as hints.")
 
     with right:
         sst_txt = f"{env['sst']:.1f}<small> °C</small>" if env["sst"] is not None else "—"
@@ -402,16 +402,36 @@ def main():
           </div>
         </div>""", unsafe_allow_html=True)
 
+        ev_rows = "".join(
+            f"<div class=\"pw-meta\" style=\"font-size:.9rem;line-height:1.7\">"
+            f"<i>{r['taxon']}</i>: {r['n_within_500km_selected_month']} records "
+            f"within 500 km in {MONTHS[month - 1]} · nearest record (any "
+            f"month) {r['nearest_occurrence_km']:,.0f} km · data support "
+            f"<b>{r['data_support']['level']}</b></div>"
+            for r in results[:3])
+        st.markdown(f"""
+        <div class="pw-panel">
+          <div class="pw-label">Directly observed evidence — top 3, {MONTHS[month - 1]}</div>
+          {ev_rows}
+          <div class="pw-meta">A genus can rank first on global seasonality /
+          environment with zero nearby records in the selected month; this
+          panel shows the local evidence separately. Env grid cell
+          {env['cell_dist_km']:.0f} km away.</div>
+        </div>""", unsafe_allow_html=True)
+
     if metrics:
         cv = metrics["spatial_block_cv"]
         foot_metrics = (
-            f"Held-out spatial-block CV (10° blocks, 5 folds, "
-            f"{cv['n_ranked']:,} records): true genus in top 5 "
+            f"Held-out spatial-block CV (10° blocks, 5 folds, thinned test, "
+            f"200 km train buffer, {cv['n_ranked']:,} records ranked): "
+            f"true genus in top 5 "
             f"{cv['top5'] * 100:.1f}% of the time (random "
             f"{cv['random_baseline']['top5'] * 100:.1f}%), top-1 "
             f"{cv['top1'] * 100:.1f}%, MRR {cv['mrr']:.3f}. Ranking shares "
-            f"use calibrated temperature "
-            f"T={metrics['temperature_calibration']['best_temperature']}. "
+            f"use development-selected temperature "
+            f"T={metrics['temperature_calibration']['best_temperature']} "
+            "(chosen on out-of-fold development data, not independently "
+            "validated calibration). "
             "These are presence-only ranking metrics — not accuracy. "
             "Full detail in results/metrics.md.")
     else:
@@ -421,11 +441,16 @@ def main():
       {foot_metrics}<br>
       Data: Ocean Biodiversity Information System (OBIS, obis.org) occurrence
       sample, 12 genera capped per latitude band — counts are not abundance.
+      Full per-dataset attribution (433 source datasets, titles, citations,
+      licenses): data/ATTRIBUTION.md in the repository. Code MIT; data is
+      not MIT-licensed (see NOTICE).
       SST: NOAA ERSSTv5 via CoastWatch ERDDAP. Chlorophyll-a: NASA Aqua MODIS
       via ERDDAP. Both 2013–2022 monthly climatology, not current conditions.
-      Method: per-genus spatial KDE ratio vs pooled sampling background +
-      seasonal ratio + diagonal Gaussian SST/log-chl niche + weak prevalence
-      prior, spatially thinned at 0.5°.
+      Method: per-genus spatial KDE ratio (shared 350 km bandwidth) vs pooled
+      observation-density reference (moderates scores where sampling is
+      sparse; does not correct relative ranking for effort) + global
+      seasonal ratio + diagonal Gaussian SST/log-chl niche + weak
+      retained-record-frequency prior, spatially thinned at 0.5°.
     </div>""", unsafe_allow_html=True)
 
 

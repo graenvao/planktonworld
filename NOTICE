@@ -1,0 +1,39 @@
+PlanktonWorld — data attribution and licensing notice
+======================================================
+
+The MIT license in LICENSE covers the code only. The data bundled in
+data/ is NOT MIT-licensed and remains under its original terms:
+
+Occurrence records (data/occurrences.csv, data/app/occurrences_slim.csv)
+------------------------------------------------------------------------
+Source: Ocean Biodiversity Information System (OBIS), https://obis.org,
+and the original datasets identified per record by the `dataset_id`
+column (433 source datasets in the shipped sample). Attribution to OBIS
+and the original dataset providers is required.
+
+Per-record `license` values in the shipped occurrences.csv (28,914
+records): 26,187 records have a BLANK license string (OBIS returned no
+per-record license — blank does not mean public domain; check the
+dataset-level license via `dataset_id` before reuse), 1,574 are CC0 /
+public-domain variants, 556 are CC BY variants, 513 are CC BY-NC
+(non-commercial) variants, 84 are under the Open Government Licence —
+Canada / Canadensys norms. Because CC BY-NC records are present and most records have no
+per-record license string, treat the occurrence data as
+NON-COMMERCIAL unless you have verified the dataset-level licenses for
+the records you use. Do not redistribute commercially on the assumption
+that the code's MIT license extends to the data — it does not.
+
+Ocean grid (data/ocean_grid.csv, data/app/ocean_grid_slim.csv)
+--------------------------------------------------------------
+Sea-surface temperature: NOAA ERSSTv5 (via NOAA CoastWatch ERDDAP,
+dataset nceiErsstv5_LonPM180). Per dataset metadata: "No constraints on
+data access or use" (free redistribution, no warranty). Attribution:
+NOAA / National Centers for Environmental Information.
+
+Chlorophyll-a: NASA Aqua MODIS L3SMI monthly composite (via NOAA
+CoastWatch ERDDAP, dataset erdMH1chlamday_R2022SQ). Use and
+redistribution under the NASA Earth Science Data Information Policy,
+https://science.nasa.gov/earth-science/earth-science-data/data-information-policy/
+(free use/redistribution with attribution to NASA MODIS; no warranty).
+
+Full provenance, endpoints, and reproduction steps: data/README.md.

@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-18T22:04:25+00:00",
+  "generated_utc": "2026-12-18T22:58:53+00:00",
   "dataset": {
     "source": "OBIS occurrence sample, 12 genera, latitude-band capped (see data/README.md); ocean env from NOAA ERSSTv5 + NASA MODIS chlorophyll 2013-2022 monthly climatology",
     "n_records": 28914,
@@ -36,394 +36,907 @@
     }
   },
   "spatial_block_cv": {
-    "method": "spatial-block CV, 10.0deg blocks, 5 folds",
+    "method": "spatial-block CV, 10.0deg blocks, 5 folds, test thinned to one per taxon/0.5deg-cell/month, train records within 200km of any thinned test-pool record excluded, ranked-record cap allocated proportional to fold pool sizes (record-weighted)",
+    "buffer_km": 200.0,
+    "thin_cell_deg": 0.5,
+    "n_test_pool_thinned": 13070,
     "n_ranked": 10000,
     "mean_n_taxa": 12.0,
-    "top1": 0.1356,
-    "top5": 0.5945,
-    "top10": 0.9768,
-    "mrr": 0.3413,
-    "mean_rank": 4.94,
-    "mean_percentile": 0.6419,
-    "mean_nll_relative_share": 2.4002,
+    "top1": 0.1554,
+    "top5": 0.6341,
+    "top10": 0.9732,
+    "mrr": 0.3644,
+    "mean_rank": 4.66,
+    "mean_percentile": 0.6673,
+    "mean_nll_relative_share": 2.4165,
+    "baselines": {
+      "prior_only": {
+        "n_ranked": 10000,
+        "top1": 0.126,
+        "top5": 0.5384,
+        "top10": 0.9232,
+        "mrr": 0.3193,
+        "mean_rank": 5.47
+      },
+      "season_only": {
+        "n_ranked": 10000,
+        "top1": 0.0918,
+        "top5": 0.4411,
+        "top10": 0.865,
+        "mrr": 0.2725,
+        "mean_rank": 6.22
+      },
+      "random": {
+        "top1": 0.0833,
+        "top5": 0.4167,
+        "top10": 0.8333,
+        "mrr": 0.2586,
+        "mean_rank": 6.5,
+        "mean_nll": 2.4849
+      }
+    },
+    "ablations": {
+      "spatial_only": {
+        "n_ranked": 10000,
+        "top1": 0.1541,
+        "top5": 0.6317,
+        "top10": 0.9414,
+        "mrr": 0.3612,
+        "mean_rank": 4.79
+      },
+      "env_only": {
+        "n_ranked": 10000,
+        "top1": 0.1185,
+        "top5": 0.5476,
+        "top10": 0.9424,
+        "mrr": 0.3183,
+        "mean_rank": 5.34
+      },
+      "geography_season_prior": {
+        "n_ranked": 10000,
+        "top1": 0.1575,
+        "top5": 0.635,
+        "top10": 0.9665,
+        "mrr": 0.3653,
+        "mean_rank": 4.69
+      },
+      "full_no_prior": {
+        "n_ranked": 10000,
+        "top1": 0.1474,
+        "top5": 0.6311,
+        "top10": 0.9702,
+        "mrr": 0.359,
+        "mean_rank": 4.7
+      },
+      "full": {
+        "n_ranked": 10000,
+        "top1": 0.1554,
+        "top5": 0.6341,
+        "top10": 0.9732,
+        "mrr": 0.3644,
+        "mean_rank": 4.66
+      }
+    },
+    "ablation_delta_mrr_full_vs_geography_season_prior": -0.0009,
+    "unique_cell_month": {
+      "n_ranked": 5515,
+      "top1": 0.1851,
+      "top5": 0.6667,
+      "top10": 0.9748,
+      "mrr": 0.394,
+      "mean_rank": 4.41
+    },
+    "ranked_membership_sha256": "5bef80a9c9cb3194dc46e23f877dbaa3bd9bb5eb00152954f2a54bf2fa131ec0",
     "random_baseline": {
       "top5": 0.4167,
+      "mrr": 0.2586,
       "mean_nll": 2.4849
     },
     "per_fold": [
       {
         "fold": 0,
-        "n_test": 2000,
-        "n_ranked": 2000,
-        "top5": 0.62,
-        "mrr": 0.3445
+        "n_test_pool_thinned": 2387,
+        "n_test": 1826,
+        "n_ranked": 1826,
+        "n_train_raw": 22705,
+        "n_train_dropped_buffer": 4284,
+        "n_train_after_buffer": 18421,
+        "top5": 0.5531,
+        "mrr": 0.328
       },
       {
         "fold": 1,
-        "n_test": 2000,
-        "n_ranked": 2000,
-        "top5": 0.6265,
-        "mrr": 0.3486
+        "n_test_pool_thinned": 1974,
+        "n_test": 1510,
+        "n_ranked": 1510,
+        "n_train_raw": 23277,
+        "n_train_dropped_buffer": 1361,
+        "n_train_after_buffer": 21916,
+        "top5": 0.6669,
+        "mrr": 0.3896
       },
       {
         "fold": 2,
-        "n_test": 2000,
-        "n_ranked": 2000,
-        "top5": 0.545,
-        "mrr": 0.3233
+        "n_test_pool_thinned": 4500,
+        "n_test": 3443,
+        "n_ranked": 3443,
+        "n_train_raw": 18522,
+        "n_train_dropped_buffer": 2946,
+        "n_train_after_buffer": 15576,
+        "top5": 0.6155,
+        "mrr": 0.3544
       },
       {
         "fold": 3,
-        "n_test": 2000,
-        "n_ranked": 2000,
-        "top5": 0.5965,
-        "mrr": 0.3254
+        "n_test_pool_thinned": 2110,
+        "n_test": 1615,
+        "n_ranked": 1615,
+        "n_train_raw": 22511,
+        "n_train_dropped_buffer": 3038,
+        "n_train_after_buffer": 19473,
+        "top5": 0.6539,
+        "mrr": 0.3651
       },
       {
         "fold": 4,
-        "n_test": 2000,
-        "n_ranked": 2000,
-        "top5": 0.5845,
-        "mrr": 0.3649
+        "n_test_pool_thinned": 2099,
+        "n_test": 1606,
+        "n_ranked": 1606,
+        "n_train_raw": 23793,
+        "n_train_dropped_buffer": 4141,
+        "n_train_after_buffer": 19652,
+        "top5": 0.7154,
+        "mrr": 0.4027
       }
     ],
     "per_taxon": {
       "Aphanizomenon": {
-        "n_ranked": 340,
-        "top1": 0.7088,
-        "top5": 0.9088,
-        "mrr": 0.8061,
-        "mean_rank": 2.04
+        "n_ranked": 360,
+        "top1": 0.4722,
+        "top5": 0.8889,
+        "mrr": 0.6725,
+        "mean_rank": 2.52
       },
       "Cerataulina": {
-        "n_ranked": 801,
-        "top1": 0.2772,
-        "top5": 0.799,
-        "mrr": 0.4997,
-        "mean_rank": 3.51
+        "n_ranked": 946,
+        "top1": 0.204,
+        "top5": 0.8192,
+        "mrr": 0.4437,
+        "mean_rank": 3.68
       },
       "Chaetoceros": {
-        "n_ranked": 1014,
-        "top1": 0.2268,
-        "top5": 0.7357,
-        "mrr": 0.4318,
-        "mean_rank": 4.07
+        "n_ranked": 1260,
+        "top1": 0.2278,
+        "top5": 0.5365,
+        "mrr": 0.4071,
+        "mean_rank": 4.84
       },
       "Dinophysis": {
-        "n_ranked": 915,
-        "top1": 0.2077,
-        "top5": 0.7497,
-        "mrr": 0.4333,
-        "mean_rank": 3.84
+        "n_ranked": 1198,
+        "top1": 0.1886,
+        "top5": 0.626,
+        "mrr": 0.3981,
+        "mean_rank": 4.6
       },
       "Eutreptiella": {
-        "n_ranked": 881,
-        "top1": 0.0488,
-        "top5": 0.5426,
-        "mrr": 0.2591,
-        "mean_rank": 5.71
+        "n_ranked": 802,
+        "top1": 0.0898,
+        "top5": 0.6983,
+        "mrr": 0.3104,
+        "mean_rank": 4.71
       },
       "Heterocapsa": {
-        "n_ranked": 988,
-        "top1": 0.0263,
-        "top5": 0.3239,
-        "mrr": 0.1911,
-        "mean_rank": 6.58
+        "n_ranked": 780,
+        "top1": 0.0718,
+        "top5": 0.5141,
+        "mrr": 0.2741,
+        "mean_rank": 5.35
       },
       "Mesodinium": {
-        "n_ranked": 1026,
-        "top1": 0.0478,
-        "top5": 0.386,
-        "mrr": 0.2259,
-        "mean_rank": 6.41
+        "n_ranked": 743,
+        "top1": 0.0404,
+        "top5": 0.5949,
+        "mrr": 0.2598,
+        "mean_rank": 5.2
       },
       "Oocystis": {
-        "n_ranked": 444,
-        "top1": 0.1036,
-        "top5": 0.7973,
-        "mrr": 0.4454,
-        "mean_rank": 3.75
+        "n_ranked": 408,
+        "top1": 0.2696,
+        "top5": 0.8627,
+        "mrr": 0.5651,
+        "mean_rank": 2.94
       },
       "Pseudosolenia": {
-        "n_ranked": 654,
-        "top1": 0.2829,
-        "top5": 0.6682,
-        "mrr": 0.4617,
-        "mean_rank": 4.52
+        "n_ranked": 574,
+        "top1": 0.3449,
+        "top5": 0.6289,
+        "mrr": 0.4883,
+        "mean_rank": 4.89
       },
       "Pyramimonas": {
-        "n_ranked": 1063,
-        "top1": 0.0198,
-        "top5": 0.4468,
-        "mrr": 0.2162,
-        "mean_rank": 5.75
+        "n_ranked": 811,
+        "top1": 0.0419,
+        "top5": 0.5438,
+        "mrr": 0.2384,
+        "mean_rank": 5.38
       },
       "Skeletonema": {
-        "n_ranked": 925,
-        "top1": 0.0238,
-        "top5": 0.4378,
-        "mrr": 0.2248,
-        "mean_rank": 5.6
+        "n_ranked": 990,
+        "top1": 0.0404,
+        "top5": 0.5596,
+        "mrr": 0.2487,
+        "mean_rank": 5.16
       },
       "Thalassiosira": {
-        "n_ranked": 949,
-        "top1": 0.0854,
-        "top5": 0.7366,
-        "mrr": 0.3353,
-        "mean_rank": 4.46
+        "n_ranked": 1128,
+        "top1": 0.1223,
+        "top5": 0.6285,
+        "mrr": 0.3424,
+        "mean_rank": 4.71
       }
     },
     "note": "Presence-only ranking metrics; not presence probability or accuracy."
   },
+  "buffer_sensitivity_km": {
+    "0": {
+      "n_ranked": 3000,
+      "top5": 0.6507,
+      "mrr": 0.3748
+    },
+    "100": {
+      "n_ranked": 3000,
+      "top5": 0.6373,
+      "mrr": 0.3673
+    },
+    "250": {
+      "n_ranked": 3000,
+      "top5": 0.6247,
+      "mrr": 0.3589
+    }
+  },
+  "fingerprint": {
+    "occurrences_csv_sha256": "31b91e1c512af85bfc31a7be788cbf8eaf20d683739fd5804bb20ba15929a030",
+    "ocean_grid_csv_sha256": "b76420f94d5a7b8307e3e77b2f3efe6545e88a6a27a15cdc63a65a0f2cf9f966",
+    "model_config": {
+      "bandwidth_km": 350.0,
+      "weights_spatial_season_env_prior": [
+        1.0,
+        0.7,
+        0.8,
+        0.5
+      ],
+      "thin_cell_deg": 0.5,
+      "temperature": 2.0
+    },
+    "python": "3.12.3"
+  },
   "temperature_calibration": {
     "best_temperature": 2.0,
     "nll_by_temperature": {
-      "0.25": 4.3896,
-      "0.4": 3.258,
-      "0.6": 2.7214,
-      "0.8": 2.5028,
-      "1.0": 2.3983,
-      "1.4": 2.3169,
-      "2.0": 2.2958,
+      "0.25": 4.5881,
+      "0.4": 3.3455,
+      "0.6": 2.7593,
+      "0.8": 2.5218,
+      "1.0": 2.4089,
+      "1.4": 2.3211,
+      "2.0": 2.2973,
       "3.0": 2.3142,
-      "5.0": 2.358
+      "5.0": 2.357
     },
-    "note": "Calibrates the softmax ranking share only; not a presence probability."
+    "note": "Development-selected temperature: chosen on out-of-fold predictions from the same spatial-block CV used for reporting (nested subset of the ranked records, same folds/thinning/buffer); NOT a disjoint calibration set, so NLL at the chosen T is mildly optimistic as a held-out estimate. Rank metrics (top-k, MRR) are invariant to T and unaffected. Calibrates the softmax ranking share only; not a presence probability."
   },
   "absence_auc": null,
   "preset_sanity_checks": {
-    "Dalian (Yellow Sea) month=1 (no env input)": [
-      {
-        "taxon": "Chaetoceros",
-        "relative_share": 0.115635,
-        "nearest_occurrence_km": 472.2,
-        "uncertainty": {
-          "value": 0.354,
-          "level": "medium"
-        }
+    "Dalian (Yellow Sea) month=1": {
+      "env": {
+        "sst": 4.883,
+        "chl": 2.1531,
+        "cell_lat": 38.0,
+        "cell_lon": 122.0,
+        "cell_dist_km": 106.0,
+        "usable": true
       },
-      {
-        "taxon": "Thalassiosira",
-        "relative_share": 0.103228,
-        "nearest_occurrence_km": 435.4,
-        "uncertainty": {
-          "value": 0.347,
-          "level": "medium"
+      "top3": [
+        {
+          "taxon": "Thalassiosira",
+          "relative_share": 0.19085043659958909,
+          "nearest_occurrence_km": 435.4,
+          "spatial_log_ratio": 0.5183415895590525,
+          "data_support": {
+            "level": "sparse",
+            "nearest_record_km": 435.4,
+            "genus_records_within_500km_selected_month": 0,
+            "pooled_records_within_500km": 6,
+            "env_grid_cell_distance_km": 106.0,
+            "note": "display heuristic, not calibrated uncertainty"
+          }
+        },
+        {
+          "taxon": "Chaetoceros",
+          "relative_share": 0.16023852242863185,
+          "nearest_occurrence_km": 472.2,
+          "spatial_log_ratio": 0.0017510413139945461,
+          "data_support": {
+            "level": "sparse",
+            "nearest_record_km": 472.2,
+            "genus_records_within_500km_selected_month": 0,
+            "pooled_records_within_500km": 6,
+            "env_grid_cell_distance_km": 106.0,
+            "note": "display heuristic, not calibrated uncertainty"
+          }
+        },
+        {
+          "taxon": "Skeletonema",
+          "relative_share": 0.14210869015128672,
+          "nearest_occurrence_km": 504.0,
+          "spatial_log_ratio": 0.24477758846885392,
+          "data_support": {
+            "level": "sparse",
+            "nearest_record_km": 504.0,
+            "genus_records_within_500km_selected_month": 0,
+            "pooled_records_within_500km": 6,
+            "env_grid_cell_distance_km": 106.0,
+            "note": "display heuristic, not calibrated uncertainty"
+          }
         }
+      ],
+      "spatial_log_ratio_by_taxon": {
+        "Thalassiosira": 0.5183415895590525,
+        "Chaetoceros": 0.0017510413139945461,
+        "Skeletonema": 0.24477758846885392,
+        "Cerataulina": 0.06863934797023258,
+        "Eutreptiella": -0.7586347103840757,
+        "Dinophysis": -1.1219297875228835,
+        "Heterocapsa": -0.6496942331105846,
+        "Pseudosolenia": 0.7602196795820749,
+        "Mesodinium": -1.6453795794107804,
+        "Pyramimonas": -1.6453795794107804,
+        "Oocystis": -1.6453795794107804,
+        "Aphanizomenon": -1.6453795794107804
       },
-      {
-        "taxon": "Skeletonema",
-        "relative_share": 0.098552,
-        "nearest_occurrence_km": 504.0,
-        "uncertainty": {
-          "value": 0.359,
-          "level": "medium"
-        }
-      }
-    ],
-    "Dalian (Yellow Sea) month=7 (no env input)": [
-      {
-        "taxon": "Dinophysis",
-        "relative_share": 0.093813,
-        "nearest_occurrence_km": 954.9,
-        "uncertainty": {
-          "value": 0.438,
-          "level": "medium"
-        }
+      "n_distinct_spatial_components": 9,
+      "relative_share_range": [
+        0.030312063739851656,
+        0.19085043659958909
+      ],
+      "data_support_levels": [
+        "sparse"
+      ]
+    },
+    "Dalian (Yellow Sea) month=7": {
+      "env": {
+        "sst": 23.183,
+        "chl": 0.9234,
+        "cell_lat": 38.0,
+        "cell_lon": 122.0,
+        "cell_dist_km": 106.0,
+        "usable": true
       },
-      {
-        "taxon": "Chaetoceros",
-        "relative_share": 0.090283,
-        "nearest_occurrence_km": 472.2,
-        "uncertainty": {
-          "value": 0.354,
-          "level": "medium"
+      "top3": [
+        {
+          "taxon": "Pseudosolenia",
+          "relative_share": 0.15385871566369191,
+          "nearest_occurrence_km": 472.2,
+          "spatial_log_ratio": 0.7602196795820749,
+          "data_support": {
+            "level": "sparse",
+            "nearest_record_km": 472.2,
+            "genus_records_within_500km_selected_month": 0,
+            "pooled_records_within_500km": 6,
+            "env_grid_cell_distance_km": 106.0,
+            "note": "display heuristic, not calibrated uncertainty"
+          }
+        },
+        {
+          "taxon": "Thalassiosira",
+          "relative_share": 0.13703532484852712,
+          "nearest_occurrence_km": 435.4,
+          "spatial_log_ratio": 0.5183415895590525,
+          "data_support": {
+            "level": "sparse",
+            "nearest_record_km": 435.4,
+            "genus_records_within_500km_selected_month": 0,
+            "pooled_records_within_500km": 6,
+            "env_grid_cell_distance_km": 106.0,
+            "note": "display heuristic, not calibrated uncertainty"
+          }
+        },
+        {
+          "taxon": "Cerataulina",
+          "relative_share": 0.1316823020822584,
+          "nearest_occurrence_km": 510.5,
+          "spatial_log_ratio": 0.06863934797023258,
+          "data_support": {
+            "level": "sparse",
+            "nearest_record_km": 510.5,
+            "genus_records_within_500km_selected_month": 0,
+            "pooled_records_within_500km": 6,
+            "env_grid_cell_distance_km": 106.0,
+            "note": "display heuristic, not calibrated uncertainty"
+          }
         }
+      ],
+      "spatial_log_ratio_by_taxon": {
+        "Pseudosolenia": 0.7602196795820749,
+        "Thalassiosira": 0.5183415895590525,
+        "Cerataulina": 0.06863934797023258,
+        "Skeletonema": 0.24477758846885392,
+        "Chaetoceros": 0.0017510413139945461,
+        "Heterocapsa": -0.6496942331105846,
+        "Dinophysis": -1.1219297875228835,
+        "Eutreptiella": -0.7586347103840757,
+        "Pyramimonas": -1.6453795794107804,
+        "Mesodinium": -1.6453795794107804,
+        "Oocystis": -1.6453795794107804,
+        "Aphanizomenon": -1.6453795794107804
       },
-      {
-        "taxon": "Thalassiosira",
-        "relative_share": 0.086371,
-        "nearest_occurrence_km": 435.4,
-        "uncertainty": {
-          "value": 0.347,
-          "level": "medium"
-        }
-      }
-    ],
-    "Jakarta (Java Sea) month=1 (no env input)": [
-      {
-        "taxon": "Chaetoceros",
-        "relative_share": 0.115632,
-        "nearest_occurrence_km": 1606.5,
-        "uncertainty": {
-          "value": 0.626,
-          "level": "medium"
-        }
+      "n_distinct_spatial_components": 9,
+      "relative_share_range": [
+        0.013350283821707219,
+        0.15385871566369191
+      ],
+      "data_support_levels": [
+        "sparse"
+      ]
+    },
+    "Jakarta (Java Sea) month=1": {
+      "env": {
+        "sst": 28.938,
+        "chl": null,
+        "cell_lat": -6.0,
+        "cell_lon": 106.0,
+        "cell_dist_km": 100.1,
+        "usable": true
       },
-      {
-        "taxon": "Thalassiosira",
-        "relative_share": 0.103226,
-        "nearest_occurrence_km": 1548.6,
-        "uncertainty": {
-          "value": 0.616,
-          "level": "medium"
+      "top3": [
+        {
+          "taxon": "Chaetoceros",
+          "relative_share": 0.11207761245704174,
+          "nearest_occurrence_km": 1606.5,
+          "spatial_log_ratio": -0.06718807624721176,
+          "data_support": {
+            "level": "unsupported",
+            "nearest_record_km": 1606.5,
+            "genus_records_within_500km_selected_month": 0,
+            "pooled_records_within_500km": 0,
+            "env_grid_cell_distance_km": 100.1,
+            "note": "display heuristic, not calibrated uncertainty"
+          }
+        },
+        {
+          "taxon": "Dinophysis",
+          "relative_share": 0.10752896013922157,
+          "nearest_occurrence_km": 878.4,
+          "spatial_log_ratio": 0.02581130201927961,
+          "data_support": {
+            "level": "unsupported",
+            "nearest_record_km": 878.4,
+            "genus_records_within_500km_selected_month": 0,
+            "pooled_records_within_500km": 0,
+            "env_grid_cell_distance_km": 100.1,
+            "note": "display heuristic, not calibrated uncertainty"
+          }
+        },
+        {
+          "taxon": "Pseudosolenia",
+          "relative_share": 0.10620861702951001,
+          "nearest_occurrence_km": 1098.6,
+          "spatial_log_ratio": 0.01536449285563001,
+          "data_support": {
+            "level": "unsupported",
+            "nearest_record_km": 1098.6,
+            "genus_records_within_500km_selected_month": 0,
+            "pooled_records_within_500km": 0,
+            "env_grid_cell_distance_km": 100.1,
+            "note": "display heuristic, not calibrated uncertainty"
+          }
         }
+      ],
+      "spatial_log_ratio_by_taxon": {
+        "Chaetoceros": -0.06718807624721176,
+        "Dinophysis": 0.02581130201927961,
+        "Pseudosolenia": 0.01536449285563001,
+        "Skeletonema": -0.06718807624721176,
+        "Cerataulina": -0.06718807624721176,
+        "Thalassiosira": -0.06718807624721176,
+        "Pyramimonas": 0.03375773653174959,
+        "Mesodinium": -0.06718807624721176,
+        "Heterocapsa": 0.013572589320204755,
+        "Eutreptiella": -0.06718807624721176,
+        "Oocystis": -0.06718807624721176,
+        "Aphanizomenon": -0.06718807624721176
       },
-      {
-        "taxon": "Skeletonema",
-        "relative_share": 0.098555,
-        "nearest_occurrence_km": 1470.0,
-        "uncertainty": {
-          "value": 0.602,
-          "level": "medium"
-        }
-      }
-    ],
-    "Jakarta (Java Sea) month=7 (no env input)": [
-      {
-        "taxon": "Dinophysis",
-        "relative_share": 0.093815,
-        "nearest_occurrence_km": 878.4,
-        "uncertainty": {
-          "value": 0.499,
-          "level": "medium"
-        }
+      "n_distinct_spatial_components": 5,
+      "relative_share_range": [
+        0.018658932887266708,
+        0.11207761245704174
+      ],
+      "data_support_levels": [
+        "unsupported"
+      ]
+    },
+    "Jakarta (Java Sea) month=7": {
+      "env": {
+        "sst": 28.804,
+        "chl": 1.91,
+        "cell_lat": -6.0,
+        "cell_lon": 106.0,
+        "cell_dist_km": 100.1,
+        "usable": true
       },
-      {
-        "taxon": "Chaetoceros",
-        "relative_share": 0.090285,
-        "nearest_occurrence_km": 1606.5,
-        "uncertainty": {
-          "value": 0.626,
-          "level": "medium"
+      "top3": [
+        {
+          "taxon": "Dinophysis",
+          "relative_share": 0.10959478989895065,
+          "nearest_occurrence_km": 878.4,
+          "spatial_log_ratio": 0.02581130201927961,
+          "data_support": {
+            "level": "unsupported",
+            "nearest_record_km": 878.4,
+            "genus_records_within_500km_selected_month": 0,
+            "pooled_records_within_500km": 0,
+            "env_grid_cell_distance_km": 100.1,
+            "note": "display heuristic, not calibrated uncertainty"
+          }
+        },
+        {
+          "taxon": "Pyramimonas",
+          "relative_share": 0.1000417477828096,
+          "nearest_occurrence_km": 883.7,
+          "spatial_log_ratio": 0.03375773653174959,
+          "data_support": {
+            "level": "unsupported",
+            "nearest_record_km": 883.7,
+            "genus_records_within_500km_selected_month": 0,
+            "pooled_records_within_500km": 0,
+            "env_grid_cell_distance_km": 100.1,
+            "note": "display heuristic, not calibrated uncertainty"
+          }
+        },
+        {
+          "taxon": "Cerataulina",
+          "relative_share": 0.09883769841938023,
+          "nearest_occurrence_km": 1865.7,
+          "spatial_log_ratio": -0.06718807624721176,
+          "data_support": {
+            "level": "unsupported",
+            "nearest_record_km": 1865.7,
+            "genus_records_within_500km_selected_month": 0,
+            "pooled_records_within_500km": 0,
+            "env_grid_cell_distance_km": 100.1,
+            "note": "display heuristic, not calibrated uncertainty"
+          }
         }
+      ],
+      "spatial_log_ratio_by_taxon": {
+        "Dinophysis": 0.02581130201927961,
+        "Pyramimonas": 0.03375773653174959,
+        "Cerataulina": -0.06718807624721176,
+        "Heterocapsa": 0.013572589320204755,
+        "Skeletonema": -0.06718807624721176,
+        "Eutreptiella": -0.06718807624721176,
+        "Chaetoceros": -0.06718807624721176,
+        "Pseudosolenia": 0.01536449285563001,
+        "Thalassiosira": -0.06718807624721176,
+        "Mesodinium": -0.06718807624721176,
+        "Oocystis": -0.06718807624721176,
+        "Aphanizomenon": -0.06718807624721176
       },
-      {
-        "taxon": "Thalassiosira",
-        "relative_share": 0.086369,
-        "nearest_occurrence_km": 1548.6,
-        "uncertainty": {
-          "value": 0.616,
-          "level": "medium"
-        }
-      }
-    ],
-    "Baltic Sea month=1 (no env input)": [
-      {
-        "taxon": "Aphanizomenon",
-        "relative_share": 0.149583,
-        "nearest_occurrence_km": 8.3,
-        "uncertainty": {
-          "value": 0.052,
-          "level": "low"
-        }
+      "n_distinct_spatial_components": 5,
+      "relative_share_range": [
+        0.026106250666026284,
+        0.10959478989895065
+      ],
+      "data_support_levels": [
+        "unsupported"
+      ]
+    },
+    "Baltic Sea month=1": {
+      "env": {
+        "sst": 4.22,
+        "chl": null,
+        "cell_lat": 58.0,
+        "cell_lon": 20.0,
+        "cell_dist_km": 55.6,
+        "usable": true
       },
-      {
-        "taxon": "Oocystis",
-        "relative_share": 0.123471,
-        "nearest_occurrence_km": 56.4,
-        "uncertainty": {
-          "value": 0.06,
-          "level": "low"
+      "top3": [
+        {
+          "taxon": "Mesodinium",
+          "relative_share": 0.11964032843457781,
+          "nearest_occurrence_km": 61.9,
+          "spatial_log_ratio": 0.41088347528013497,
+          "data_support": {
+            "level": "strong",
+            "nearest_record_km": 61.9,
+            "genus_records_within_500km_selected_month": 6,
+            "pooled_records_within_500km": 2436,
+            "env_grid_cell_distance_km": 55.6,
+            "note": "display heuristic, not calibrated uncertainty"
+          }
+        },
+        {
+          "taxon": "Aphanizomenon",
+          "relative_share": 0.1172191239442128,
+          "nearest_occurrence_km": 8.3,
+          "spatial_log_ratio": 1.3743070988007242,
+          "data_support": {
+            "level": "strong",
+            "nearest_record_km": 8.3,
+            "genus_records_within_500km_selected_month": 5,
+            "pooled_records_within_500km": 2436,
+            "env_grid_cell_distance_km": 55.6,
+            "note": "display heuristic, not calibrated uncertainty"
+          }
+        },
+        {
+          "taxon": "Oocystis",
+          "relative_share": 0.11013287824825799,
+          "nearest_occurrence_km": 56.4,
+          "spatial_log_ratio": 1.226813641206783,
+          "data_support": {
+            "level": "strong",
+            "nearest_record_km": 56.4,
+            "genus_records_within_500km_selected_month": 6,
+            "pooled_records_within_500km": 2436,
+            "env_grid_cell_distance_km": 55.6,
+            "note": "display heuristic, not calibrated uncertainty"
+          }
         }
+      ],
+      "spatial_log_ratio_by_taxon": {
+        "Mesodinium": 0.41088347528013497,
+        "Aphanizomenon": 1.3743070988007242,
+        "Oocystis": 1.226813641206783,
+        "Pyramimonas": 0.38024106293789356,
+        "Chaetoceros": -0.786307558170229,
+        "Eutreptiella": 0.35896242729318595,
+        "Heterocapsa": 0.42765094466350667,
+        "Skeletonema": -0.24550114558826497,
+        "Dinophysis": -0.5595839601519723,
+        "Thalassiosira": -1.1359589369601997,
+        "Cerataulina": -1.8802713040082686,
+        "Pseudosolenia": -1.2466820451507308
       },
-      {
-        "taxon": "Mesodinium",
-        "relative_share": 0.115285,
-        "nearest_occurrence_km": 61.9,
-        "uncertainty": {
-          "value": 0.061,
-          "level": "low"
-        }
-      }
-    ],
-    "Baltic Sea month=7 (no env input)": [
-      {
-        "taxon": "Aphanizomenon",
-        "relative_share": 0.200998,
-        "nearest_occurrence_km": 8.3,
-        "uncertainty": {
-          "value": 0.052,
-          "level": "low"
-        }
+      "n_distinct_spatial_components": 12,
+      "relative_share_range": [
+        0.018376026034466128,
+        0.11964032843457781
+      ],
+      "data_support_levels": [
+        "moderate",
+        "strong"
+      ]
+    },
+    "Baltic Sea month=7": {
+      "env": {
+        "sst": 17.76,
+        "chl": 7.1033,
+        "cell_lat": 58.0,
+        "cell_lon": 20.0,
+        "cell_dist_km": 55.6,
+        "usable": true
       },
-      {
-        "taxon": "Oocystis",
-        "relative_share": 0.175072,
-        "nearest_occurrence_km": 56.4,
-        "uncertainty": {
-          "value": 0.06,
-          "level": "low"
+      "top3": [
+        {
+          "taxon": "Aphanizomenon",
+          "relative_share": 0.2395049128226442,
+          "nearest_occurrence_km": 8.3,
+          "spatial_log_ratio": 1.3743070988007242,
+          "data_support": {
+            "level": "strong",
+            "nearest_record_km": 8.3,
+            "genus_records_within_500km_selected_month": 54,
+            "pooled_records_within_500km": 2436,
+            "env_grid_cell_distance_km": 55.6,
+            "note": "display heuristic, not calibrated uncertainty"
+          }
+        },
+        {
+          "taxon": "Oocystis",
+          "relative_share": 0.17763389792268075,
+          "nearest_occurrence_km": 56.4,
+          "spatial_log_ratio": 1.226813641206783,
+          "data_support": {
+            "level": "strong",
+            "nearest_record_km": 56.4,
+            "genus_records_within_500km_selected_month": 55,
+            "pooled_records_within_500km": 2436,
+            "env_grid_cell_distance_km": 55.6,
+            "note": "display heuristic, not calibrated uncertainty"
+          }
+        },
+        {
+          "taxon": "Eutreptiella",
+          "relative_share": 0.10456562271536783,
+          "nearest_occurrence_km": 13.7,
+          "spatial_log_ratio": 0.35896242729318595,
+          "data_support": {
+            "level": "strong",
+            "nearest_record_km": 13.7,
+            "genus_records_within_500km_selected_month": 44,
+            "pooled_records_within_500km": 2436,
+            "env_grid_cell_distance_km": 55.6,
+            "note": "display heuristic, not calibrated uncertainty"
+          }
         }
+      ],
+      "spatial_log_ratio_by_taxon": {
+        "Aphanizomenon": 1.3743070988007242,
+        "Oocystis": 1.226813641206783,
+        "Eutreptiella": 0.35896242729318595,
+        "Heterocapsa": 0.42765094466350667,
+        "Mesodinium": 0.41088347528013497,
+        "Pyramimonas": 0.38024106293789356,
+        "Skeletonema": -0.24550114558826497,
+        "Dinophysis": -0.5595839601519723,
+        "Chaetoceros": -0.786307558170229,
+        "Thalassiosira": -1.1359589369601997,
+        "Cerataulina": -1.8802713040082686,
+        "Pseudosolenia": -1.2466820451507308
       },
-      {
-        "taxon": "Heterocapsa",
-        "relative_share": 0.104543,
-        "nearest_occurrence_km": 18.0,
-        "uncertainty": {
-          "value": 0.053,
-          "level": "low"
-        }
-      }
-    ],
-    "South Pacific gyre month=1 (no env input)": [
-      {
-        "taxon": "Chaetoceros",
-        "relative_share": 0.115632,
-        "nearest_occurrence_km": 2834.9,
-        "uncertainty": {
-          "value": 0.664,
-          "level": "high"
-        }
+      "n_distinct_spatial_components": 12,
+      "relative_share_range": [
+        0.020578740566626442,
+        0.2395049128226442
+      ],
+      "data_support_levels": [
+        "moderate",
+        "strong"
+      ]
+    },
+    "South Pacific gyre month=1": {
+      "env": {
+        "sst": 25.491,
+        "chl": 0.0144,
+        "cell_lat": -26.0,
+        "cell_lon": -140.0,
+        "cell_dist_km": 111.2,
+        "usable": true
       },
-      {
-        "taxon": "Thalassiosira",
-        "relative_share": 0.103226,
-        "nearest_occurrence_km": 545.6,
-        "uncertainty": {
-          "value": 0.41,
-          "level": "medium"
+      "top3": [
+        {
+          "taxon": "Pyramimonas",
+          "relative_share": 0.15297486623545584,
+          "nearest_occurrence_km": 545.6,
+          "spatial_log_ratio": 0.37316425723341345,
+          "data_support": {
+            "level": "unsupported",
+            "nearest_record_km": 545.6,
+            "genus_records_within_500km_selected_month": 0,
+            "pooled_records_within_500km": 0,
+            "env_grid_cell_distance_km": 111.2,
+            "note": "display heuristic, not calibrated uncertainty"
+          }
+        },
+        {
+          "taxon": "Skeletonema",
+          "relative_share": 0.13582072883712898,
+          "nearest_occurrence_km": 544.4,
+          "spatial_log_ratio": 0.10756955842910734,
+          "data_support": {
+            "level": "unsupported",
+            "nearest_record_km": 544.4,
+            "genus_records_within_500km_selected_month": 0,
+            "pooled_records_within_500km": 0,
+            "env_grid_cell_distance_km": 111.2,
+            "note": "display heuristic, not calibrated uncertainty"
+          }
+        },
+        {
+          "taxon": "Pseudosolenia",
+          "relative_share": 0.13213223646687733,
+          "nearest_occurrence_km": 549.4,
+          "spatial_log_ratio": 0.2573208697352052,
+          "data_support": {
+            "level": "unsupported",
+            "nearest_record_km": 549.4,
+            "genus_records_within_500km_selected_month": 0,
+            "pooled_records_within_500km": 0,
+            "env_grid_cell_distance_km": 111.2,
+            "note": "display heuristic, not calibrated uncertainty"
+          }
         }
+      ],
+      "spatial_log_ratio_by_taxon": {
+        "Pyramimonas": 0.37316425723341345,
+        "Skeletonema": 0.10756955842910734,
+        "Pseudosolenia": 0.2573208697352052,
+        "Mesodinium": 0.4093482292071437,
+        "Thalassiosira": 0.04191544588754016,
+        "Chaetoceros": -0.8850384905375765,
+        "Cerataulina": -0.8850384905375765,
+        "Heterocapsa": -0.8850384905375765,
+        "Dinophysis": -0.8850384905375765,
+        "Eutreptiella": -0.8850384905375765,
+        "Aphanizomenon": -0.8850384905375765,
+        "Oocystis": -0.8850384905375765
       },
-      {
-        "taxon": "Skeletonema",
-        "relative_share": 0.098555,
-        "nearest_occurrence_km": 545.6,
-        "uncertainty": {
-          "value": 0.41,
-          "level": "medium"
-        }
-      }
-    ],
-    "South Pacific gyre month=7 (no env input)": [
-      {
-        "taxon": "Dinophysis",
-        "relative_share": 0.093815,
-        "nearest_occurrence_km": 1763.7,
-        "uncertainty": {
-          "value": 0.623,
-          "level": "medium"
-        }
+      "n_distinct_spatial_components": 6,
+      "relative_share_range": [
+        0.011995476384170454,
+        0.15297486623545584
+      ],
+      "data_support_levels": [
+        "unsupported"
+      ]
+    },
+    "South Pacific gyre month=7": {
+      "env": {
+        "sst": 22.344,
+        "chl": 0.0322,
+        "cell_lat": -26.0,
+        "cell_lon": -140.0,
+        "cell_dist_km": 111.2,
+        "usable": true
       },
-      {
-        "taxon": "Chaetoceros",
-        "relative_share": 0.090285,
-        "nearest_occurrence_km": 2834.9,
-        "uncertainty": {
-          "value": 0.664,
-          "level": "high"
+      "top3": [
+        {
+          "taxon": "Pyramimonas",
+          "relative_share": 0.14963780071162414,
+          "nearest_occurrence_km": 545.6,
+          "spatial_log_ratio": 0.37316425723341345,
+          "data_support": {
+            "level": "unsupported",
+            "nearest_record_km": 545.6,
+            "genus_records_within_500km_selected_month": 0,
+            "pooled_records_within_500km": 0,
+            "env_grid_cell_distance_km": 111.2,
+            "note": "display heuristic, not calibrated uncertainty"
+          }
+        },
+        {
+          "taxon": "Pseudosolenia",
+          "relative_share": 0.12342850012212651,
+          "nearest_occurrence_km": 549.4,
+          "spatial_log_ratio": 0.2573208697352052,
+          "data_support": {
+            "level": "unsupported",
+            "nearest_record_km": 549.4,
+            "genus_records_within_500km_selected_month": 0,
+            "pooled_records_within_500km": 0,
+            "env_grid_cell_distance_km": 111.2,
+            "note": "display heuristic, not calibrated uncertainty"
+          }
+        },
+        {
+          "taxon": "Mesodinium",
+          "relative_share": 0.11528391207764814,
+          "nearest_occurrence_km": 544.4,
+          "spatial_log_ratio": 0.4093482292071437,
+          "data_support": {
+            "level": "unsupported",
+            "nearest_record_km": 544.4,
+            "genus_records_within_500km_selected_month": 0,
+            "pooled_records_within_500km": 0,
+            "env_grid_cell_distance_km": 111.2,
+            "note": "display heuristic, not calibrated uncertainty"
+          }
         }
+      ],
+      "spatial_log_ratio_by_taxon": {
+        "Pyramimonas": 0.37316425723341345,
+        "Pseudosolenia": 0.2573208697352052,
+        "Mesodinium": 0.4093482292071437,
+        "Skeletonema": 0.10756955842910734,
+        "Thalassiosira": 0.04191544588754016,
+        "Cerataulina": -0.8850384905375765,
+        "Heterocapsa": -0.8850384905375765,
+        "Chaetoceros": -0.8850384905375765,
+        "Dinophysis": -0.8850384905375765,
+        "Eutreptiella": -0.8850384905375765,
+        "Oocystis": -0.8850384905375765,
+        "Aphanizomenon": -0.8850384905375765
       },
-      {
-        "taxon": "Thalassiosira",
-        "relative_share": 0.086369,
-        "nearest_occurrence_km": 545.6,
-        "uncertainty": {
-          "value": 0.41,
-          "level": "medium"
-        }
-      }
-    ]
+      "n_distinct_spatial_components": 6,
+      "relative_share_range": [
+        0.02000104402025032,
+        0.14963780071162414
+      ],
+      "data_support_levels": [
+        "unsupported"
+      ]
+    }
   },
-  "honest_reading": "Presence-only ranking: at a held-out record's own location/month (whole 10-degree blocks held out), how high does its true genus rank among the 12? Top-5 and MRR beat the random baseline, but top-1 is weak: these genera are broadly distributed, OBIS sampling is biased and band-capped, and a genus recorded at a point is only one of several plausibly present there. These numbers are NOT accuracy and NOT probability of presence."
+  "honest_reading": "Presence-only ranking: at a held-out record's own location/month (whole 10-degree blocks held out, test thinned to one record per taxon/0.5-degree-cell/month, train records within 200 km of the held-out pool excluded, record-weighted reporting), how high does its true genus rank among the 12? Model top-5 0.634 / MRR 0.364 vs prior-only top-5 0.538 / MRR 0.319, season-only top-5 0.441 / MRR 0.273, random top-5 0.417 / MRR 0.259. Top-1 is weak: these genera are broadly distributed, OBIS sampling is biased and band-capped, and a genus recorded at a point is only one of several plausibly present there. These numbers are NOT accuracy and NOT probability of presence."
 }

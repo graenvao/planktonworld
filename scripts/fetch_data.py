@@ -214,41 +214,26 @@ def fetch_ocean_grid(y0, y1):
 
 
 def join_env(rows, grid):
-    """Nearest 2 deg cell + month -> sst/chl on each occurrence.
-
-    Coastal records often fall in a 2 deg cell ERSST treats as land, so if
-    the exact cell has no SST we search the surrounding ring of cells
-    (Chebyshev distance 1, i.e. centre within ~2-4 deg) and use the first
-    cell with SST, preferring one that also has chlorophyll. The cell used
-    is recorded in grid_lat/grid_lon so the approximation is auditable.
-    """
+    """Attach env via THE shared lookup rule (model.niche.OceanGrid):
+    nearest monthly cell WITH SST within 500 km, chlorophyll from that
+    same cell if present. Training prep, evaluation and the app all use
+    this exact rule -- no neighbour-ring/chlorophyll-preferring search."""
+    sys.path.insert(0, os.path.join(os.path.dirname(
+        os.path.dirname(os.path.abspath(__file__))), "model"))
+    from niche import OceanGrid
+    ocean = OceanGrid(list(grid.values()))
     n_sst = n_chl = 0
     for r in rows:
         r["sst"] = r["chl"] = r["grid_lat"] = r["grid_lon"] = ""
         if r["month"] in ("", None):
             continue
-        month = int(r["month"])
-        lat = max(-88, min(88, round(float(r["lat"]) / 2) * 2))
-        lon = round(float(r["lon"]) / 2) * 2
-        if lon == 180:
-            lon = -180
-        candidates = []
-        for dla in (0, -2, 2):
-            for dlo in (0, -2, 2):
-                cla = max(-88, min(88, lat + dla))
-                clo = ((lon + dlo + 180) % 360) - 180
-                cell = grid.get((month, cla, clo))
-                if cell and cell["sst_mean_c"] != "":
-                    ring = 0 if (dla == 0 and dlo == 0) else 1
-                    candidates.append(
-                        (ring, cell["chl_median_mg_m3"] == "", cell))
-        if not candidates:
+        e = ocean.lookup(float(r["lat"]), float(r["lon"]), int(r["month"]))
+        if not e["usable"]:
             continue
-        cell = sorted(candidates, key=lambda c: (c[0], c[1]))[0][2]
-        r["sst"] = cell["sst_mean_c"]; n_sst += 1
-        r["grid_lat"], r["grid_lon"] = cell["lat"], cell["lon"]
-        if cell["chl_median_mg_m3"] != "":
-            r["chl"] = cell["chl_median_mg_m3"]; n_chl += 1
+        r["sst"] = e["sst"]; n_sst += 1
+        r["grid_lat"], r["grid_lon"] = e["cell_lat"], e["cell_lon"]
+        if e["chl"] is not None:
+            r["chl"] = e["chl"]; n_chl += 1
     return n_sst, n_chl
 
 
