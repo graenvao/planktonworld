@@ -1,0 +1,739 @@
+{
+ "fetched_at_utc": "2026-12-18T21:45:37.808661+00:00",
+ "cap_per_lat_band": 500,
+ "lat_bands": [
+  [
+   -90,
+   -60
+  ],
+  [
+   -60,
+   -30
+  ],
+  [
+   -30,
+   0
+  ],
+  [
+   0,
+   30
+  ],
+  [
+   30,
+   60
+  ],
+  [
+   60,
+   90
+  ]
+ ],
+ "climatology_years": [
+  2013,
+  2022
+ ],
+ "ocean_grid": {
+  "rows": 132821,
+  "cells_per_month": {
+   "1": 11048,
+   "2": 11053,
+   "3": 11050,
+   "4": 11054,
+   "5": 11062,
+   "6": 11080,
+   "7": 11105,
+   "8": 11102,
+   "9": 11095,
+   "10": 11065,
+   "11": 11060,
+   "12": 11047
+  },
+  "sst_cells": 131856,
+  "chl_cells": 99508
+ },
+ "occurrences_per_taxon": {
+  "Skeletonema": {
+   "obis_total_available": 222853,
+   "band_totals": {
+    "-90..-60": 117,
+    "-60..-30": 23874,
+    "-30..0": 14475,
+    "0..30": 4876,
+    "30..60": 167148,
+    "60..90": 12415
+   },
+   "kept": 2617
+  },
+  "Chaetoceros": {
+   "obis_total_available": 1043024,
+   "band_totals": {
+    "-90..-60": 10082,
+    "-60..-30": 94539,
+    "-30..0": 113104,
+    "0..30": 42833,
+    "30..60": 684961,
+    "60..90": 98824
+   },
+   "kept": 2996
+  },
+  "Dinophysis": {
+   "obis_total_available": 226690,
+   "band_totals": {
+    "-90..-60": 234,
+    "-60..-30": 10034,
+    "-30..0": 15109,
+    "0..30": 1639,
+    "30..60": 183304,
+    "60..90": 16394
+   },
+   "kept": 2733
+  },
+  "Thalassiosira": {
+   "obis_total_available": 440435,
+   "band_totals": {
+    "-90..-60": 3597,
+    "-60..-30": 43110,
+    "-30..0": 35173,
+    "0..30": 6381,
+    "30..60": 311341,
+    "60..90": 41026
+   },
+   "kept": 3000
+  },
+  "Pseudosolenia": {
+   "obis_total_available": 17203,
+   "band_totals": {
+    "-90..-60": 0,
+    "-60..-30": 966,
+    "-30..0": 3951,
+    "0..30": 975,
+    "30..60": 11289,
+    "60..90": 24
+   },
+   "kept": 2024
+  },
+  "Cerataulina": {
+   "obis_total_available": 75846,
+   "band_totals": {
+    "-90..-60": 1,
+    "-60..-30": 6175,
+    "-30..0": 5730,
+    "0..30": 3452,
+    "30..60": 60263,
+    "60..90": 288
+   },
+   "kept": 2286
+  },
+  "Oocystis": {
+   "obis_total_available": 36245,
+   "band_totals": {
+    "-90..-60": 61,
+    "-60..-30": 84,
+    "-30..0": 10,
+    "0..30": 101,
+    "30..60": 26314,
+    "60..90": 9677
+   },
+   "kept": 1256
+  },
+  "Mesodinium": {
+   "obis_total_available": 191644,
+   "band_totals": {
+    "-90..-60": 254,
+    "-60..-30": 1173,
+    "-30..0": 1121,
+    "0..30": 799,
+    "30..60": 164925,
+    "60..90": 23397
+   },
+   "kept": 2745
+  },
+  "Aphanizomenon": {
+   "obis_total_available": 30434,
+   "band_totals": {
+    "-90..-60": 0,
+    "-60..-30": 5,
+    "-30..0": 2,
+    "0..30": 6,
+    "30..60": 22088,
+    "60..90": 8340
+   },
+   "kept": 1013
+  },
+  "Pyramimonas": {
+   "obis_total_available": 132292,
+   "band_totals": {
+    "-90..-60": 419,
+    "-60..-30": 15842,
+    "-30..0": 5134,
+    "0..30": 1570,
+    "30..60": 85142,
+    "60..90": 24208
+   },
+   "kept": 2919
+  },
+  "Heterocapsa": {
+   "obis_total_available": 107666,
+   "band_totals": {
+    "-90..-60": 281,
+    "-60..-30": 1826,
+    "-30..0": 1191,
+    "0..30": 3090,
+    "30..60": 91593,
+    "60..90": 9703
+   },
+   "kept": 2780
+  },
+  "Eutreptiella": {
+   "obis_total_available": 79281,
+   "band_totals": {
+    "-90..-60": 45,
+    "-60..-30": 1200,
+    "-30..0": 1318,
+    "0..30": 913,
+    "30..60": 66294,
+    "60..90": 9516
+   },
+   "kept": 2545
+  }
+ },
+ "occurrences_coverage": {
+  "n": 28914,
+  "lat_range": [
+   -81.9953,
+   88.7450027466
+  ],
+  "lon_range": [
+   -179.87067,
+   180.0
+  ],
+  "year_range": [
+   1878.0,
+   2025.0
+  ],
+  "pct_with_month": 95.3,
+  "pct_with_grid_sst": 95.3,
+  "pct_with_grid_chl": 70.7,
+  "pct_with_obis_sst": 97.0,
+  "pct_marine_flag_true": 96.2,
+  "unique_datasets": 433,
+  "unique_scientific_names": 256,
+  "licenses": {
+   "(not stated per record)": 26187,
+   "CC-BY-4.0": 521,
+   "http://creativecommons.org/licenses/by-nc/4.0/legalcode": 173,
+   "https://creativecommons.org/publicdomain/zero/1.0/": 38,
+   "Attribution 3.0 IGO (CC BY 3.0 IGO)": 9,
+   "Creative Commons Attribution Non Commercial (CC-BY-NC) 4.0 License": 304,
+   "CC0": 1519,
+   "http://data.gc.ca/eng/open-government-licence-canada & http://www.canadensys.net/norms": 84,
+   "http://creativecommons.org/publicdomain/zero/1.0/legalcode": 8,
+   "CC-BY": 6,
+   "http://creativecommons.org/licenses/by/4.0/legalcode": 20,
+   "https://creativecommons.org/CC0": 9,
+   "CC BY-NC": 22,
+   "https://creativecommons.org/licenses/by-nc/4.0/": 14
+  },
+  "basis_of_record": {
+   "Occurrence": 8379,
+   "MATERIAL_SAMPLE": 6108,
+   "HumanObservation": 5907,
+   "PreservedSpecimen": 3407,
+   "MaterialSample": 4681,
+   "MachineObservation": 416,
+   "materialSample": 9,
+   "MaterialCitation": 1,
+   "LivingSpecimen": 6
+  }
+ },
+ "occurrences_by_taxon_coverage": {
+  "Skeletonema": {
+   "n": 2617,
+   "lat_range": [
+    -70.7687,
+    80.4339981079
+   ],
+   "lon_range": [
+    -179.524,
+    178.425933
+   ],
+   "year_range": [
+    1878.0,
+    2025.0
+   ],
+   "pct_with_month": 95.5,
+   "pct_with_grid_sst": 95.5,
+   "pct_with_grid_chl": 67.1,
+   "pct_with_obis_sst": 97.0,
+   "pct_marine_flag_true": 100.0,
+   "unique_datasets": 170,
+   "unique_scientific_names": 11,
+   "licenses": {
+    "(not stated per record)": 2409,
+    "CC-BY-4.0": 43,
+    "http://creativecommons.org/licenses/by-nc/4.0/legalcode": 30,
+    "https://creativecommons.org/publicdomain/zero/1.0/": 8,
+    "Attribution 3.0 IGO (CC BY 3.0 IGO)": 1,
+    "Creative Commons Attribution Non Commercial (CC-BY-NC) 4.0 License": 7,
+    "CC0": 105,
+    "http://data.gc.ca/eng/open-government-licence-canada & http://www.canadensys.net/norms": 6,
+    "http://creativecommons.org/publicdomain/zero/1.0/legalcode": 1,
+    "CC-BY": 2,
+    "http://creativecommons.org/licenses/by/4.0/legalcode": 4,
+    "https://creativecommons.org/CC0": 1
+   },
+   "basis_of_record": {
+    "Occurrence": 611,
+    "MATERIAL_SAMPLE": 811,
+    "HumanObservation": 653,
+    "PreservedSpecimen": 132,
+    "MaterialSample": 370,
+    "MachineObservation": 39,
+    "materialSample": 1
+   }
+  },
+  "Chaetoceros": {
+   "n": 2996,
+   "lat_range": [
+    -77.851,
+    80.7153
+   ],
+   "lon_range": [
+    -179.31933,
+    180.0
+   ],
+   "year_range": [
+    1902.0,
+    2025.0
+   ],
+   "pct_with_month": 91.5,
+   "pct_with_grid_sst": 91.4,
+   "pct_with_grid_chl": 72.5,
+   "pct_with_obis_sst": 98.6,
+   "pct_marine_flag_true": 97.1,
+   "unique_datasets": 172,
+   "unique_scientific_names": 99,
+   "licenses": {
+    "(not stated per record)": 2692,
+    "CC-BY-4.0": 143,
+    "Attribution 3.0 IGO (CC BY 3.0 IGO)": 3,
+    "http://creativecommons.org/licenses/by-nc/4.0/legalcode": 62,
+    "CC BY-NC": 3,
+    "https://creativecommons.org/publicdomain/zero/1.0/": 6,
+    "Creative Commons Attribution Non Commercial (CC-BY-NC) 4.0 License": 2,
+    "CC0": 73,
+    "http://creativecommons.org/licenses/by/4.0/legalcode": 1,
+    "CC-BY": 2,
+    "http://data.gc.ca/eng/open-government-licence-canada & http://www.canadensys.net/norms": 7,
+    "https://creativecommons.org/CC0": 2
+   },
+   "basis_of_record": {
+    "HumanObservation": 977,
+    "PreservedSpecimen": 492,
+    "MaterialSample": 409,
+    "MATERIAL_SAMPLE": 634,
+    "Occurrence": 475,
+    "MachineObservation": 9
+   }
+  },
+  "Dinophysis": {
+   "n": 2733,
+   "lat_range": [
+    -69.2667,
+    79.2263
+   ],
+   "lon_range": [
+    -174.735,
+    176.5
+   ],
+   "year_range": [
+    1881.0,
+    2025.0
+   ],
+   "pct_with_month": 92.3,
+   "pct_with_grid_sst": 92.3,
+   "pct_with_grid_chl": 68.1,
+   "pct_with_obis_sst": 96.1,
+   "pct_marine_flag_true": 100.0,
+   "unique_datasets": 139,
+   "unique_scientific_names": 41,
+   "licenses": {
+    "(not stated per record)": 2368,
+    "CC-BY-4.0": 113,
+    "Creative Commons Attribution Non Commercial (CC-BY-NC) 4.0 License": 103,
+    "https://creativecommons.org/licenses/by-nc/4.0/": 9,
+    "http://creativecommons.org/licenses/by-nc/4.0/legalcode": 4,
+    "Attribution 3.0 IGO (CC BY 3.0 IGO)": 1,
+    "https://creativecommons.org/publicdomain/zero/1.0/": 1,
+    "http://creativecommons.org/licenses/by/4.0/legalcode": 2,
+    "CC0": 110,
+    "CC BY-NC": 11,
+    "http://data.gc.ca/eng/open-government-licence-canada & http://www.canadensys.net/norms": 10,
+    "CC-BY": 1
+   },
+   "basis_of_record": {
+    "PreservedSpecimen": 541,
+    "Occurrence": 665,
+    "HumanObservation": 871,
+    "MATERIAL_SAMPLE": 369,
+    "MachineObservation": 24,
+    "MaterialSample": 262,
+    "materialSample": 1
+   }
+  },
+  "Thalassiosira": {
+   "n": 3000,
+   "lat_range": [
+    -76.18633,
+    81.83
+   ],
+   "lon_range": [
+    -178.9085,
+    180.0
+   ],
+   "year_range": [
+    1903.0,
+    2025.0
+   ],
+   "pct_with_month": 88.8,
+   "pct_with_grid_sst": 88.8,
+   "pct_with_grid_chl": 69.9,
+   "pct_with_obis_sst": 97.9,
+   "pct_marine_flag_true": 100.0,
+   "unique_datasets": 171,
+   "unique_scientific_names": 55,
+   "licenses": {
+    "(not stated per record)": 2696,
+    "CC-BY-4.0": 194,
+    "http://creativecommons.org/licenses/by-nc/4.0/legalcode": 35,
+    "Creative Commons Attribution Non Commercial (CC-BY-NC) 4.0 License": 8,
+    "https://creativecommons.org/publicdomain/zero/1.0/": 4,
+    "CC BY-NC": 2,
+    "Attribution 3.0 IGO (CC BY 3.0 IGO)": 1,
+    "http://creativecommons.org/publicdomain/zero/1.0/legalcode": 1,
+    "https://creativecommons.org/CC0": 2,
+    "CC0": 43,
+    "http://data.gc.ca/eng/open-government-licence-canada & http://www.canadensys.net/norms": 8,
+    "http://creativecommons.org/licenses/by/4.0/legalcode": 5,
+    "CC-BY": 1
+   },
+   "basis_of_record": {
+    "MaterialSample": 481,
+    "HumanObservation": 945,
+    "PreservedSpecimen": 564,
+    "MATERIAL_SAMPLE": 610,
+    "Occurrence": 399,
+    "MachineObservation": 1
+   }
+  },
+  "Pseudosolenia": {
+   "n": 2024,
+   "lat_range": [
+    -59.6898,
+    77.9668
+   ],
+   "lon_range": [
+    -170.00397,
+    174.24
+   ],
+   "year_range": [
+    1958.0,
+    2025.0
+   ],
+   "pct_with_month": 95.2,
+   "pct_with_grid_sst": 95.2,
+   "pct_with_grid_chl": 66.3,
+   "pct_with_obis_sst": 97.9,
+   "pct_marine_flag_true": 100.0,
+   "unique_datasets": 99,
+   "unique_scientific_names": 2,
+   "licenses": {
+    "(not stated per record)": 1768,
+    "Creative Commons Attribution Non Commercial (CC-BY-NC) 4.0 License": 120,
+    "Attribution 3.0 IGO (CC BY 3.0 IGO)": 2,
+    "CC-BY-4.0": 19,
+    "https://creativecommons.org/licenses/by-nc/4.0/": 1,
+    "CC0": 114
+   },
+   "basis_of_record": {
+    "MaterialSample": 385,
+    "PreservedSpecimen": 137,
+    "MATERIAL_SAMPLE": 651,
+    "HumanObservation": 482,
+    "Occurrence": 334,
+    "MachineObservation": 34,
+    "materialSample": 1
+   }
+  },
+  "Cerataulina": {
+   "n": 2286,
+   "lat_range": [
+    -67.34,
+    83.1672
+   ],
+   "lon_range": [
+    -176.883333333333,
+    174.0
+   ],
+   "year_range": [
+    1903.0,
+    2025.0
+   ],
+   "pct_with_month": 96.6,
+   "pct_with_grid_sst": 96.6,
+   "pct_with_grid_chl": 76.4,
+   "pct_with_obis_sst": 96.9,
+   "pct_marine_flag_true": 100.0,
+   "unique_datasets": 131,
+   "unique_scientific_names": 5,
+   "licenses": {
+    "(not stated per record)": 2170,
+    "http://creativecommons.org/licenses/by-nc/4.0/legalcode": 35,
+    "Creative Commons Attribution Non Commercial (CC-BY-NC) 4.0 License": 22,
+    "Attribution 3.0 IGO (CC BY 3.0 IGO)": 1,
+    "CC BY-NC": 4,
+    "CC0": 39,
+    "https://creativecommons.org/CC0": 4,
+    "CC-BY-4.0": 9,
+    "http://creativecommons.org/publicdomain/zero/1.0/legalcode": 1,
+    "http://data.gc.ca/eng/open-government-licence-canada & http://www.canadensys.net/norms": 1
+   },
+   "basis_of_record": {
+    "MATERIAL_SAMPLE": 392,
+    "MaterialSample": 407,
+    "PreservedSpecimen": 218,
+    "HumanObservation": 724,
+    "MachineObservation": 10,
+    "Occurrence": 531,
+    "materialSample": 4
+   }
+  },
+  "Oocystis": {
+   "n": 1256,
+   "lat_range": [
+    -77.5181,
+    65.80817
+   ],
+   "lon_range": [
+    -101.2285,
+    167.11
+   ],
+   "year_range": [
+    1904.0,
+    2025.0
+   ],
+   "pct_with_month": 99.8,
+   "pct_with_grid_sst": 99.8,
+   "pct_with_grid_chl": 59.6,
+   "pct_with_obis_sst": 93.2,
+   "pct_marine_flag_true": 99.9,
+   "unique_datasets": 31,
+   "unique_scientific_names": 3,
+   "licenses": {
+    "(not stated per record)": 1022,
+    "https://creativecommons.org/licenses/by-nc/4.0/": 2,
+    "CC0": 231,
+    "http://data.gc.ca/eng/open-government-licence-canada & http://www.canadensys.net/norms": 1
+   },
+   "basis_of_record": {
+    "Occurrence": 856,
+    "MaterialCitation": 1,
+    "PreservedSpecimen": 69,
+    "MATERIAL_SAMPLE": 6,
+    "MaterialSample": 178,
+    "HumanObservation": 80,
+    "MachineObservation": 66
+   }
+  },
+  "Mesodinium": {
+   "n": 2745,
+   "lat_range": [
+    -78.043,
+    78.19
+   ],
+   "lon_range": [
+    -179.303,
+    179.9935
+   ],
+   "year_range": [
+    1908.0,
+    2024.0
+   ],
+   "pct_with_month": 98.0,
+   "pct_with_grid_sst": 97.9,
+   "pct_with_grid_chl": 73.3,
+   "pct_with_obis_sst": 96.3,
+   "pct_marine_flag_true": 100.0,
+   "unique_datasets": 97,
+   "unique_scientific_names": 6,
+   "licenses": {
+    "(not stated per record)": 2530,
+    "https://creativecommons.org/licenses/by-nc/4.0/": 1,
+    "CC0": 192,
+    "http://data.gc.ca/eng/open-government-licence-canada & http://www.canadensys.net/norms": 12,
+    "http://creativecommons.org/licenses/by/4.0/legalcode": 3,
+    "http://creativecommons.org/licenses/by-nc/4.0/legalcode": 7
+   },
+   "basis_of_record": {
+    "HumanObservation": 439,
+    "MATERIAL_SAMPLE": 855,
+    "Occurrence": 772,
+    "PreservedSpecimen": 249,
+    "MaterialSample": 408,
+    "MachineObservation": 21,
+    "materialSample": 1
+   }
+  },
+  "Aphanizomenon": {
+   "n": 1013,
+   "lat_range": [
+    -38.083056,
+    65.80798333
+   ],
+   "lon_range": [
+    -90.74,
+    176.266667
+   ],
+   "year_range": [
+    1983.0,
+    2024.0
+   ],
+   "pct_with_month": 99.3,
+   "pct_with_grid_sst": 99.3,
+   "pct_with_grid_chl": 60.2,
+   "pct_with_obis_sst": 98.9,
+   "pct_marine_flag_true": 0.0,
+   "unique_datasets": 16,
+   "unique_scientific_names": 1,
+   "licenses": {
+    "(not stated per record)": 757,
+    "CC0": 256
+   },
+   "basis_of_record": {
+    "PreservedSpecimen": 3,
+    "HumanObservation": 14,
+    "LivingSpecimen": 1,
+    "MATERIAL_SAMPLE": 3,
+    "Occurrence": 736,
+    "MachineObservation": 121,
+    "MaterialSample": 135
+   }
+  },
+  "Pyramimonas": {
+   "n": 2919,
+   "lat_range": [
+    -81.9953,
+    82.4375
+   ],
+   "lon_range": [
+    -179.87067,
+    178.425933
+   ],
+   "year_range": [
+    1967.0,
+    2025.0
+   ],
+   "pct_with_month": 95.6,
+   "pct_with_grid_sst": 95.6,
+   "pct_with_grid_chl": 72.0,
+   "pct_with_obis_sst": 97.6,
+   "pct_marine_flag_true": 100.0,
+   "unique_datasets": 136,
+   "unique_scientific_names": 15,
+   "licenses": {
+    "(not stated per record)": 2731,
+    "Creative Commons Attribution Non Commercial (CC-BY-NC) 4.0 License": 42,
+    "https://creativecommons.org/publicdomain/zero/1.0/": 6,
+    "CC0": 117,
+    "http://data.gc.ca/eng/open-government-licence-canada & http://www.canadensys.net/norms": 17,
+    "http://creativecommons.org/licenses/by/4.0/legalcode": 4,
+    "http://creativecommons.org/publicdomain/zero/1.0/legalcode": 2
+   },
+   "basis_of_record": {
+    "MATERIAL_SAMPLE": 1302,
+    "MaterialSample": 475,
+    "PreservedSpecimen": 165,
+    "HumanObservation": 109,
+    "Occurrence": 863,
+    "LivingSpecimen": 4,
+    "MachineObservation": 1
+   }
+  },
+  "Heterocapsa": {
+   "n": 2780,
+   "lat_range": [
+    -64.9945,
+    82.0569992065
+   ],
+   "lon_range": [
+    -176.0,
+    178.425933
+   ],
+   "year_range": [
+    1979.0,
+    2025.0
+   ],
+   "pct_with_month": 99.3,
+   "pct_with_grid_sst": 99.3,
+   "pct_with_grid_chl": 76.8,
+   "pct_with_obis_sst": 96.5,
+   "pct_marine_flag_true": 100.0,
+   "unique_datasets": 71,
+   "unique_scientific_names": 11,
+   "licenses": {
+    "(not stated per record)": 2642,
+    "https://creativecommons.org/licenses/by-nc/4.0/": 1,
+    "https://creativecommons.org/publicdomain/zero/1.0/": 13,
+    "CC0": 114,
+    "http://data.gc.ca/eng/open-government-licence-canada & http://www.canadensys.net/norms": 7,
+    "http://creativecommons.org/licenses/by/4.0/legalcode": 1,
+    "CC BY-NC": 2
+   },
+   "basis_of_record": {
+    "MaterialSample": 849,
+    "Occurrence": 1104,
+    "MATERIAL_SAMPLE": 266,
+    "PreservedSpecimen": 469,
+    "HumanObservation": 36,
+    "LivingSpecimen": 1,
+    "MachineObservation": 54,
+    "materialSample": 1
+   }
+  },
+  "Eutreptiella": {
+   "n": 2545,
+   "lat_range": [
+    -77.156389,
+    88.7450027466
+   ],
+   "lon_range": [
+    -179.87067,
+    178.425933
+   ],
+   "year_range": [
+    1958.0,
+    2024.0
+   ],
+   "pct_with_month": 97.9,
+   "pct_with_grid_sst": 97.9,
+   "pct_with_grid_chl": 73.3,
+   "pct_with_obis_sst": 96.5,
+   "pct_marine_flag_true": 100.0,
+   "unique_datasets": 69,
+   "unique_scientific_names": 7,
+   "licenses": {
+    "(not stated per record)": 2402,
+    "CC0": 125,
+    "http://data.gc.ca/eng/open-government-licence-canada & http://www.canadensys.net/norms": 15,
+    "http://creativecommons.org/publicdomain/zero/1.0/legalcode": 3
+   },
+   "basis_of_record": {
+    "Occurrence": 1033,
+    "HumanObservation": 577,
+    "PreservedSpecimen": 368,
+    "MATERIAL_SAMPLE": 209,
+    "MaterialSample": 322,
+    "MachineObservation": 36
+   }
+  }
+ }
+}
